@@ -1,0 +1,11 @@
+Metric max gradient error 3.735440689406344e-11
+IsoMetric max gradient error 2.3163748696930497e-10
+Ratio max gradient error 2.4296399310855255e-12
+Absolute max gradient error 7.743175892138687e-12
+RatioRank max gradient error 4.494076335029296e-12
+AbsoluteRank max gradient error 3.921206675333577e-12
+Rank max gradient error 3.8297130224018705e-12
+Balanced max gradient error 7.966450524428403e-12
+BalancedFixed max gradient error 7.834342983376041e-12
+1000 exact miss identities for each k; J and hinge 0.8518577777777778 42.88105459918029
+speed error [np.float64(0.036021764411349855), np.float64(0.003571153535305349), np.float64(0.00035675883614194603), np.float64(3.567227701628539e-05)]

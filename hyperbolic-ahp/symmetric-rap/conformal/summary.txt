@@ -1,0 +1,124 @@
+                   mrd  local10     rec5    rec10    inv10        J   defect     mass    shape     bias  cond_med  train_rec10  train_defect  train_shape     fit_ms
+method                                                                                                                                                              
+Absolute       0.02839  0.06720  0.55848  0.59765  0.25528  0.38860  0.11902  0.93832  0.08189  0.05332   1.68277      0.59731       0.10137      0.04293   89.90751
+AbsoluteRank   0.02824  0.06722  0.58856  0.62793  0.24812  0.36303  0.11671  0.93832  0.08048  0.05385   1.67528      0.73292       0.09705      0.04535  251.74463
+Balanced       0.02242  0.08209  0.59077  0.63129  0.24472  0.36012  0.11554  0.93832  0.07993  0.08063   1.66969      0.75285       0.09577      0.04332  494.81744
+BalancedFixed  0.02398  0.06807  0.58851  0.62802  0.24722  0.36283  0.11520  0.93832  0.08043  0.05686   1.66622      0.73199       0.09613      0.04552  464.39790
+Full           0.02279  0.07016  0.58365  0.61950  0.24649  0.36804  0.11846  0.93832  0.08478  0.06025   1.69430      0.62681       0.11571      0.08130  343.51936
+Gaussian       0.04557  0.10136  0.47619  0.51609  0.30181  0.46345  0.19293  0.93832  0.10038  0.08360   2.14914      0.51681       0.19122      0.10134    0.00437
+IsoMetric      0.02842  0.07072  0.56513  0.60449  0.25054  0.38226  0.09817  0.93832  0.08374  0.06412   1.57645      0.61914       0.02876      0.07115   50.35959
+Matched        0.02266  0.06961  0.58773  0.62312  0.24583  0.36483  0.11903  0.93832  0.08370  0.05805   1.69311      0.70847       0.10333      0.05526  609.66312
+Metric         0.02831  0.07197  0.56507  0.60554  0.25013  0.38178  0.09645  0.93832  0.08274  0.06665   1.56158      0.61914       0.02443      0.07047   51.52075
+Orthogonal     0.04052  0.09098  0.50162  0.54231  0.29007  0.44044  0.15573  0.93832  0.08879  0.07568   1.89481      0.54697       0.15521      0.08873    0.25872
+PCA            0.02671  0.16106  0.54691  0.59079  0.25920  0.39676  0.18729  0.93832  0.12737  0.20794   2.07559      0.59947       0.18794      0.13149    1.27709
+Rank           0.02741  0.10649  0.59300  0.63342  0.24792  0.35902  0.13649  0.93832  0.09740  0.11299   1.78415      0.76949       0.12853      0.08251  221.72944
+Ratio          0.02601  0.08538  0.56360  0.60282  0.25029  0.38349  0.11711  0.93832  0.08058  0.08670   1.67898      0.60912       0.09822      0.03856   94.87453
+RatioRank      0.02661  0.08018  0.59214  0.63158  0.24574  0.35966  0.11636  0.93832  0.07912  0.07755   1.66452      0.75613       0.09625      0.04258  242.78994
+Trace          0.02287  0.13740  0.55566  0.60023  0.25556  0.38876  0.16228  0.93832  0.11889  0.16955   1.94841      0.61241       0.16307      0.12335    1.27712
+method         AbsoluteRank  Balanced    Full  Matched  Metric    Rank  RatioRank
+name                                                                             
+anisotropic          0.7625    0.7739  0.7373   0.7408  0.7793  0.7674     0.7679
+bio-diseasome        0.8828    0.8850  0.8791   0.8854  0.8698  0.8836     0.8876
+ca-CSphd             0.8424    0.8499  0.8492   0.8458  0.8332  0.8520     0.8447
+cluster              0.4864    0.4855  0.4610   0.4812  0.3274  0.5097     0.5005
+fixed                0.1036    0.1040  0.0927   0.0954  0.1055  0.1032     0.1034
+mammal               0.7543    0.7604  0.7568   0.7511  0.7550  0.7645     0.7615
+phylo-tree           0.9567    0.9586  0.9621   0.9565  0.9581  0.9570     0.9570
+tree                 0.6214    0.6195  0.6185   0.6214  0.6035  0.6210     0.6182
+varied               0.2413    0.2450  0.2189   0.2305  0.2180  0.2424     0.2434
+method         status
+Absolute        1        45
+AbsoluteRank    1        45
+Balanced        1        45
+BalancedFixed   1        45
+Full           -1        45
+Gaussian       -1        45
+IsoMetric       1        45
+Matched         1        45
+Metric          1        45
+Orthogonal     -1        45
+PCA            -1        45
+Rank            1        45
+Ratio           0         7
+                1        38
+RatioRank       1        45
+Trace          -1        45
+dtype: int64
+J RatioRank AbsoluteRank signed gain 0.003371 W/T/L 34 0 11
+J RatioRank Full signed gain 0.008379 W/T/L 32 0 13
+J RatioRank Matched signed gain 0.005168 W/T/L 29 0 16
+J RatioRank Rank signed gain -0.000643 W/T/L 25 0 20
+J Balanced Full signed gain 0.007918 W/T/L 32 0 13
+J Balanced Matched signed gain 0.004708 W/T/L 26 0 19
+J Balanced BalancedFixed signed gain 0.002711 W/T/L 33 0 12
+J Metric Trace signed gain 0.006974 W/T/L 24 0 21
+J Metric IsoMetric signed gain 0.000477 W/T/L 23 0 22
+rec10 RatioRank AbsoluteRank signed gain 0.003654 W/T/L 32 1 12
+rec10 RatioRank Full signed gain 0.012084 W/T/L 34 0 11
+rec10 RatioRank Matched signed gain 0.008466 W/T/L 31 0 14
+rec10 RatioRank Rank signed gain -0.001832 W/T/L 21 0 24
+rec10 Balanced Full signed gain 0.011792 W/T/L 34 0 11
+rec10 Balanced Matched signed gain 0.008174 W/T/L 33 0 12
+rec10 Balanced BalancedFixed signed gain 0.00327 W/T/L 34 1 10
+rec10 Metric Trace signed gain 0.005309 W/T/L 25 0 20
+rec10 Metric IsoMetric signed gain 0.001051 W/T/L 24 1 20
+mrd RatioRank AbsoluteRank signed gain 0.001637 W/T/L 28 0 17
+mrd RatioRank Full signed gain -0.003818 W/T/L 19 0 26
+mrd RatioRank Matched signed gain -0.003943 W/T/L 20 0 25
+mrd RatioRank Rank signed gain 0.000798 W/T/L 31 0 14
+mrd Balanced Full signed gain 0.000369 W/T/L 31 0 14
+mrd Balanced Matched signed gain 0.000244 W/T/L 25 0 20
+mrd Balanced BalancedFixed signed gain 0.001561 W/T/L 36 0 9
+mrd Metric Trace signed gain -0.005436 W/T/L 10 0 35
+mrd Metric IsoMetric signed gain 0.000109 W/T/L 25 0 20
+shape RatioRank AbsoluteRank signed gain 0.00136 W/T/L 33 0 12
+shape RatioRank Full signed gain 0.005661 W/T/L 34 0 11
+shape RatioRank Matched signed gain 0.004579 W/T/L 38 0 7
+shape RatioRank Rank signed gain 0.018285 W/T/L 41 0 4
+shape Balanced Full signed gain 0.004848 W/T/L 35 0 10
+shape Balanced Matched signed gain 0.003766 W/T/L 35 0 10
+shape Balanced BalancedFixed signed gain 0.000495 W/T/L 29 0 16
+shape Metric Trace signed gain 0.036152 W/T/L 30 0 15
+shape Metric IsoMetric signed gain 0.000996 W/T/L 37 0 8
+defect RatioRank AbsoluteRank signed gain 0.000358 W/T/L 30 0 15
+defect RatioRank Full signed gain 0.002103 W/T/L 27 0 18
+defect RatioRank Matched signed gain 0.002677 W/T/L 27 0 18
+defect RatioRank Rank signed gain 0.020132 W/T/L 38 0 7
+defect Balanced Full signed gain 0.002923 W/T/L 31 0 14
+defect Balanced Matched signed gain 0.003498 W/T/L 36 0 9
+defect Balanced BalancedFixed signed gain -0.000331 W/T/L 32 0 13
+defect Metric Trace signed gain 0.065828 W/T/L 35 0 10
+defect Metric IsoMetric signed gain 0.001718 W/T/L 33 0 12
+name              fixed    varied
+method                           
+Absolute       0.316927  0.571094
+AbsoluteRank   0.321875  0.587240
+Balanced       0.325521  0.588802
+BalancedFixed  0.322135  0.589323
+Full           0.315625  0.581510
+Gaussian       0.256771  0.479427
+IsoMetric      0.314062  0.546094
+Metric         0.339062  0.553906
+Orthogonal     0.276302  0.513802
+PCA            0.357813  0.573177
+Rank           0.333594  0.594271
+Ratio          0.324740  0.569792
+RatioRank      0.327083  0.586198
+Trace          0.357031  0.574219
+medians in milliseconds method
+Absolute          77.932113
+AbsoluteRank     223.999340
+Balanced         412.953852
+BalancedFixed    415.866951
+Full             298.329840
+Gaussian           0.001061
+IsoMetric         43.050567
+Matched          583.065757
+Metric            44.748250
+Orthogonal         0.131318
+PCA                1.063215
+Rank             192.198012
+Ratio             80.960414
+RatioRank        224.857730
+Trace              1.061923
+Name: fit_ms, dtype: float64
