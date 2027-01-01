@@ -1,0 +1,513 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Population optima for low-rank Lorentz Gram approximation}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\F}{_{\rm F}}
+\newcommand{\as}{\operatorname{arsinh}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{\bfseries Population optima for low-rank Lorentz Gram approximation\\[4pt]
+\large Free radii, orthogonal sketches and exact spatial coordinates}
+\author{}
+\date{Research note \quad 1 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We minimize mean squared Lorentz Gram error over measurable maps to
+a lower-dimensional hyperboloid. For uniform directions independent
+of radius, a choice of Lorentz frame and a conditional second moment
+reduce the unrestricted problem to a strictly convex scalar profile.
+The optimal direction is a normalized orthogonal projection. The
+optimal spatial length solves a monotone equation with two global
+coefficients. We prove existence, give converging upper and lower
+bounds, and extend the calculation to a conditional model with
+designated spatial coordinates kept exactly. On a single sphere,
+squared strain and squared log half-chord error prefer opposite
+changes in radius. Tests on synthetic data and four frozen embedding
+collections illustrate the difference between minimizing strain
+and preserving neighbours.
+\end{abstract}
+
+\section{Introduction and related work}
+For the compression problem in the preceding finite-sample study
+\cite{main}, a missing benchmark is the best possible shared map
+even with unlimited training data. We answer this question for
+rotationally symmetric populations. The input symmetry does not
+require that an optimizer commute with every rotation. Choosing a
+target subspace already breaks that symmetry.
+
+Arya et al.\ \cite{arya}, Theorem 1 and Lemma 2.6, prove optimality
+of the equatorial coupling for $(4,2)$ Gromov--Wasserstein distortion
+between uniform Euclidean spheres. Their squared-chord calculation
+contains the uniform-to-uniform, fixed-shell case below. Our
+conditional argument allows the output law to vary, including the
+output radius. Related normalized rounding and gamma ratios occur
+in the rank-constrained positive semidefinite Grothendieck problem
+\cite{groth}. The logarithmic energy used later is classical
+\cite{energy}. Gaussian RAP \cite{rap} normalizes a random image.
+Here we compare it with an orthonormal frame. A companion study
+\cite{split} has already investigated preserving leading coordinates
+and sketching residuals. We derive a population criterion for that
+split, along with a free-radius extension. We make no priority claim.
+
+\section{The variational problem}
+Use curvature $-1$, $[x,y]=x_0 y_0-x_{\rm sp}\T y_{\rm sp}$ and the
+future unit hyperboloid. For curvature $-c$ multiply physical radii by
+$\sqrt c$ before the construction. Let
+\[
+ X=(t,sU),\quad t=\sqrt{1+s^2},\quad s=\sinh r>0,\qquad
+ U\sim{\rm Unif}(S^{d-1}),\quad U\perp\!\!\!\perp s.
+\]
+Assume $M=\E s^2<\infty$, $1\le k<d$. A coupling of $X$ and
+$Y=(a,Z)\in\HH^k$ has loss, with primes denoting an independent copy,
+\[
+ \mathcal L=\E([X,X']-[Y,Y'])^2.
+\]
+We allow arbitrary conditional output laws with $\E\norm Z^2<\infty$.
+In particular a single measurable map is admissible. A random matrix
+shared across points can be analyzed by conditioning on its draw.
+Any separable squared weight depending on radius can be absorbed
+into the input probability by tilting and renormalizing.
+
+Fix a $d$ by $k$ orthonormal frame $P$, write
+$R=\norm{P\T U}$ and $V=P\T U/R$. By normalizing a standard Gaussian,
+$R^2$ has law $\mathrm{Beta}(k/2,(d-k)/2)$ and $V$ is uniform and
+independent of $(s,R)$. Set
+\[
+ h=\E R=\frac{\mathrm B((k+1)/2,(d-k)/2)}
+ {\mathrm B(k/2,(d-k)/2)},\qquad \E R^2=k/d .
+\]
+Values on the null projection set can be chosen measurably.
+
+\begin{theorem}[Unrestricted reduction]\label{red}
+The infimum of $\mathcal L$ equals the minimum of the following
+strictly convex functional on nonnegative integrable $w=w(s,R)$.
+With $m=\E w$, $A=\E[t\sqrt{1+w}]$, $B=\E[sR\sqrt w]$,
+\begin{equation}\label{objective}
+ F(w)=(1+M)^2+M^2/d+(1+m)^2+m^2/k-2A^2-2B^2/k.
+\end{equation}
+The minimum is attained by
+$Y=(\sqrt{1+w},\sqrt w\,V)$. The profile is unique up to null
+sets. No uniqueness of the ambient map is asserted.
+\end{theorem}
+\begin{proof}
+We first reduce arbitrary couplings. Among future unit vectors $e$
+minimize $\E[Y,e]^2$. This is continuous and coercive, since a
+bounded ball has positive output probability and the distance to
+that ball diverges at infinity. In the frame with time axis the
+minimizer, differentiating in each boost direction gives $\E aZ=0$.
+This change preserves all output Gram entries.
+
+Write $m=\E\norm Z^2$, $C=\E ZZ\T$ and $D=\E sUZ\T$. Independence
+of copies gives the three terms
+\begin{align*}
+ \E[X,X']^2&=(1+M)^2+M^2/d,\\
+ \E[Y,Y']^2&=(1+m)^2+\tr(C^2),\\
+ \E[X,X'][Y,Y']&=(\E ta)^2-\norm{\E tZ}^2-\norm{\E sUa}^2+\norm D\F^2 .
+\end{align*}
+Choose the columns of $P$ to span a space containing the range of
+$D$. Take $H=D/\norm D\F$ if $D\ne0$ and otherwise any unit
+Frobenius matrix supported there. Set
+$w=\E(\norm Z^2\mid s,R)$. Conditional Jensen gives
+$\E ta\le A$. Since $\E(\norm{H\T U}^2\mid s,R)=R^2/k$,
+conditional Cauchy--Schwarz gives
+\[
+ \norm D\F=\E s\langle H\T U,Z\rangle\le B/\sqrt k.
+\]
+Finally $\tr(C^2)\ge m^2/k$. All these bounds and the two discarded
+squares are simultaneously sharp for the stated deterministic
+map. Indeed $C=mI/k$, $D=BP/k$ and the vector means vanish by
+reflection. Its value is independent of the particular frame.
+
+For nonnegative $b$, $(\E b\sqrt w)^2$ is concave in $w$, by
+writing it as an integral of $bb'\sqrt{ww'}$ and using concavity
+of the geometric mean. The same holds with $1+w$. Distinct means
+give strict convexity through the quadratic in $m$. At equal
+means equality for the term with $1+w$ requires proportional
+functions $1+w$ almost everywhere, hence identical profiles.
+Existence is proved below.
+\end{proof}
+
+\begin{corollary}[Hard radii]\label{hard}
+Under the requirement $a=t$, the minimum equals
+\[
+ M^2(1/d+1/k-2h^2/k).
+\]
+It is attained by $Z=sV$. For $k\ge2$ a normalized Gaussian matrix
+has strictly larger expected strain.
+\end{corollary}
+\begin{proof}
+Do not change frame under a radius constraint. Time cancels, so the
+error is $M^2/d+\tr(C^2)-2\norm D\F^2$. The preceding conditional
+bound applies with $w=s^2$ and gives the result. For a Gaussian
+draw the normalized output direction has the law of normalized
+independent Gaussian coordinates scaled by the singular values.
+Its covariance is nonscalar almost surely. For two squared scales
+$x>y$, swap the two squared Gaussian coordinates $a,b$ and average
+their contributions to the diagonal difference. After clearing
+positive denominators, the numerator of the sum is
+$2(x^2-y^2)ab+(x-y)(a+b)c>0$, where $c$ is the remaining weighted
+sum. Hence the trace bound is strict. For $k=1$ both give a sign.
+\end{proof}
+
+\section{Existence, computation and bounds}
+\begin{theorem}\label{solve}
+There are constants $\alpha,\beta>0$ for which $z=\sqrt{w_*}$ is
+the unique positive solution almost everywhere of
+\begin{equation}\label{root}
+ 1=\frac{\alpha t}{\sqrt{1+z^2}}+\frac{\beta sR}{z},
+ \qquad \alpha=A/c,\quad\beta=B/(kc),\quad c=1+(1+1/k)m.
+\end{equation}
+Here the moments on the right are those of $w_*$. The profile
+increases strictly with $R$ at fixed $s$. It lies between
+$\beta sR$ and $\alpha t+\beta sR$ in spatial length.
+\end{theorem}
+\begin{proof}
+First take finite positive support for $(s,R)$. Cauchy--Schwarz
+bounds $A^2$ by $(1+M)(1+m)$ and $B^2$ by $Mm$. Thus bounded
+sublevels bound $m$, and a minimizer exists. It is nonzero since
+the derivative at zero along $w\equiv\epsilon$ at $0+$ is
+$2-2(\E t)^2-2(\E sR)^2/k<0$. A zero component would then admit
+an improving perturbation of order $\sqrt\epsilon$ through $B$.
+Differentiation yields \eqref{root}. The right side decreases from
+infinity to zero and gives the stated bounds and monotonicity.
+
+For the full law, approximate $s,R$ by their conditional means on
+increasing finite product partitions generating their sigma fields.
+The approximations converge almost surely and in $L^2$. At the
+discrete optima $m$ stays bounded by the same coercivity argument.
+Extract a subsequence of the two bounded parameters. The root
+extends continuously to $\beta=0$ by
+$z=\sqrt{((\alpha t)^2-1)_+}$, as follows by taking limits in
+\eqref{root} and using its bounds. Thus the discrete $z$ converge
+almost surely and in $L^2$, since their squares are bounded by a
+constant times one plus the squared approximating $s$, a uniformly
+integrable family. All moments and values converge. For any
+competitor $w$, its cell averages converge in $L^1$ and their
+square roots converge in $L^2$. Comparing with these competitors
+proves global minimality of the limiting profile. The same
+constant perturbation excludes zero, hence $B>0$. This proves
+existence and the moment equations. Conversely any such solution
+is optimal by convexity and the supporting tangent inequality
+below.
+\end{proof}
+
+\paragraph{A computable lower bound.}
+For a positive trial profile put
+$g=c-At/\sqrt{1+w}-BsR/(k\sqrt w)$. For any $v\ge0$,
+\[
+ F(v)\ge F(w)+2\E[g(v-w)]+(1+1/k)(\E v-m)^2 .
+\]
+This follows by supporting the two concave squares, or directly
+by weighted Cauchy--Schwarz. It applies in particular when $g$
+is bounded, as at a solution. On finite cells, putting
+$\gamma=\min g$, minimize the right side after replacing
+$\E[gv]$ by $\gamma\E v$. The optimal change in mass is
+$\max(-m,-\gamma/(1+1/k))$. This check is independent of convergence
+claims about the nonlinear equation solver.
+
+\paragraph{Discretization.}
+For a finite radial law, partition $R$ into probability bins. Use
+the conditional mean of $R$ in each bin for an upper bound, since
+a constant profile on each bin is feasible. Use the conditional
+root mean square for a lower bound. Indeed replacing $w$ by its
+conditional mean preserves $m$, increases $A$ weakly, and the RMS
+substitution bounds $B$ from above by Cauchy--Schwarz. Refining
+nested bins therefore squeezes the optimum. Convergence follows
+also from the preceding compactness argument applied to both
+approximations of $R$. Incomplete beta integrals give both moments.
+Floating-point evaluation is distinct from interval arithmetic.
+
+\section{Finite data and a spectral extension}
+\begin{proposition}[Stability under sampling]
+Let $V_\mu$ denote the optimal free strain over couplings with input
+law $\mu$. For any coupling of input laws $\mu,\nu$, with independent
+copy denoted by primes, put
+$\Delta=\norm{[X,X']-[W,W']}_{L^2}$, where $X\sim\mu$, $W\sim\nu$.
+Then $|\sqrt{V_\mu}-\sqrt{V_\nu}|\le\Delta$.
+For a finite law the value equals the optimal deterministic fit.
+\end{proposition}
+\begin{proof}
+Condition on $X$ to draw the output of a near minimizer for $\mu$.
+Its coupling with $W$ has root loss at most $\sqrt{V_\mu}+\Delta$
+up to an arbitrarily small error, by Minkowski. Reverse the roles.
+For a finite input law draw one output per distinct atom independently
+and reuse it. The expected cross terms are unchanged and the
+within-atom cost becomes zero. A deterministic realization therefore
+does at least as well. A minimizing sequence of finite configurations
+is compact after fixing one point by isometry and bounding the
+pairwise distances.
+\end{proof}
+In particular $\Delta$ is bounded by
+$(\norm X_{L^2}+\norm W_{L^2})\norm{X-W}_{L^2}$ using ambient
+Euclidean norms and independence. This compares optimal values.
+It gives no guarantee that an arbitrary empirical minimizer
+extends well to new points.
+
+\begin{theorem}[Exact coordinates]\label{head}
+Suppose $X=(t,H,e)$, with $H\in\R^p$, $p<k$, and the direction of
+$e\ne0$ uniform given $(H,\norm e)$. Preserve $H$ exactly. Put
+$b=\sqrt{1+\norm H^2}$ and $\sigma=\norm e/b$. The free problem
+reduces to Theorem~\ref{red} with dimensions $D=d-p$, $K=k-p$,
+spatial length $\sigma$ and probability tilted by $b^2$. Multiply
+the resulting minimum by $(\E b^2)^2$. With the input radii also
+fixed, the minimum is
+\[
+ (\E\norm e^2)^2 C(D,K),\qquad
+ C(D,K)=1/D+1/K-2h_{D,K}^2/K.
+\]
+Here $h_{D,K}$ denotes $h$ in the indicated dimensions.
+\end{theorem}
+\begin{proof}
+For $Y=(a,H,z)$, both $(t,e)/b$ and $(a,z)/b$ are future unit
+points. The $H$ terms cancel in the Gram difference, which is
+$b b'$ times the difference of the reduced Grams. Squaring produces
+the stated change of probability. An output depending also on $H$
+is a conditional law given the reduced input, already covered by
+the reduction. A deterministic reduced optimum lifts by multiplying
+both time and residual by $b$ and reinserting $H$. Apply
+Corollary~\ref{hard} to obtain the second assertion.
+\end{proof}
+
+\paragraph{Choosing a subspace.}
+Let $\lambda_j$ be decreasing eigenvalues of
+$\E X_{\rm sp} X_{\rm sp}\T$. For the first $p$ eigenvectors the
+fixed-radius score is
+\[
+ S_p=C(d-p,k-p)\left(\sum_{j>p}\lambda_j\right)^2,\quad 0\le p<k.
+\]
+At fixed $p$ the leading subspace minimizes this proxy by the
+variational principle for trace. We minimize over the $k$ choices
+and sketch the residual with a Haar frame. The formula is exact
+for any candidate satisfying the conditional hypothesis. Assuming
+it simultaneously across arbitrary empirical candidates would be
+unjustified. In particular, equal residual eigenvalues need not
+imply uniform residual directions. Balanced weighting uses the loss
+divided pointwise by $t^2(t')^2$. The same derivation replaces
+spatial covariance by the uncentered Klein second moment and
+tilts the reduced law by $b^2/t^2$.
+
+\section{Two opposite radial choices}
+Take one shell $s>0$, normalized orthogonal directions and output
+spatial length $\lambda s$. Write $D,D'$ here for original and
+compressed pairwise distances. Direct substitution gives
+\[
+ \mathcal L/s^4=(1-\lambda^2)^2+1/d+\lambda^4/k-2h^2\lambda^2/k .
+\]
+Thus $\lambda_G=\sqrt{(k+h^2)/(k+1)}<1$ minimizes strain in
+this family. Allowing the full profile improves strictly by
+Theorem~\ref{solve} since $R$ is nonconstant.
+
+For $k\ge2$ consider instead
+$\E\log^2(\sinh(D'/2)/\sinh(D/2))$. This loss controls squared
+log distance error since $x\mapsto\log\as(e^x)$ has derivative
+at most one. It is not absolute relative error. As
+$2\sinh(D/2)=s\norm{U-U'}$, the loss is quadratic in $\log\lambda$.
+For independent uniform unit directions in $\R^j$ the squared
+chord divided by four is $\mathrm{Beta}((j-1)/2,(j-1)/2)$.
+The mean log chord is therefore
+\[
+ L_j=\log 2+\tfrac12[\psi((j-1)/2)-\psi(j-1)],
+ \qquad \lambda_{\log}=\exp(L_d-L_k)>1 ,
+\]
+where $\psi$ is the digamma function. The strict sign follows from
+the expansion $L_j=\frac12\log2-\sum_{\ell\ge1}
+\E\langle U,U'\rangle^{2\ell}/(4\ell)$ by symmetry and monotone
+convergence. Each moment equals
+$\prod_{i=0}^{\ell-1}(2i+1)/(j+2i)$ and decreases with $j$.
+The log-scale formula only requires uniform output directions.
+For any other angular marginal with finite squared log chord,
+the optimal multiplier is at least as large by the extremality
+of uniform logarithmic energy \cite{energy}. No common positive
+scale changes rankings on a single shell with fixed directions.
+
+\paragraph{Limit at infinity.}
+For a single shell divide \eqref{objective} by $s^4$ and write
+$z=s f(R)$. On bounded $L^2$ balls the resulting objective converges
+uniformly as $s\to\infty$ to
+\[
+ 1+1/d+(1+1/k)\norm f_2^4
+       -2(\E f)^2-2(\E Rf)^2/k,
+\]
+where $\norm f_2$ denotes the $L^2$ norm. Indeed
+$0\le\sqrt{f^2+s^{-2}}-f\le1/s$ for $f\ge0$.
+Minimizers stay in such a ball by the quartic term and
+Cauchy--Schwarz. The last two squares form the Rayleigh quotient
+numerator for $1\otimes1+R\otimes R/k$, whose top eigenvalue is
+\[
+ \eta=\tfrac12(1+1/d+\sqrt{(1-1/d)^2+4h^2/k}).
+\]
+This follows from the two by two Gram of $1,R/\sqrt k$.
+A positive eigenfunction is affine in $R$ with positive coefficients.
+Optimizing its scale gives limiting minimum
+$1+1/d-\eta^2/(1+1/k)$.
+
+\section{Computation and numerical experiments}
+The two unknowns in \eqref{root} are fitted by nonlinear least
+squares on their log consistency equations, with a separate
+stationarity check. Each profile evaluation uses 53 bisections.
+For $J$ radial nodes, $N$ angular nodes, $I$ evaluations and $B_0$
+bisections, the profile solver costs $O(IJNB_0)$ work and $O(JN)$
+storage after quadrature setup. A Gaussian thin QR costs $O(dk^2)$
+once. Spectral variants add $O(nd^2+d^3)$ work and $O(d^2)$
+covariance storage. Grouping empirical radii by sorting takes
+$O(n\log n)$ work. A fixed map costs $O(dk+B_0)$ per query
+and stores $O(dk)$ parameters. Exhaustive evaluation additionally
+forms query by document score arrays. No training step needs a
+document by document Gram.
+
+\subsection{Population checks}
+The following values divide strain by $M^2$ on the radius-two shell
+in dimension 32. The third column is the best constant multiplier
+of the normalized projection. The last two columns bound the free
+minimum using 8192 equiprobable bins, rounded out for display.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$k$ & Hard & Common scale & Lower & Upper\\
+\midrule
+1 &0.990835&0.510838&0.51059789&0.51059793\\
+2 &0.481390&0.330929&0.33071076&0.33071079\\
+4 &0.225157&0.185746&0.18560011&0.18560015\\
+8 &0.096603&0.088551&0.08847442&0.08847446\\
+16&0.032218&0.031270&0.03124196&0.03124198\\
+\bottomrule
+\end{tabular}
+\end{center}
+The numerical relative gap was below $10^{-6}$ on all 28 laws
+and dimension combinations at this resolution. An independent check
+used 20 frames and 10000 disjoint pairs per frame per condition.
+At $32\to8$ on radius two the Gaussian, Haar, common shrinkage and
+free-profile sample means were 0.11760, 0.09665, 0.08857 and 0.08847.
+The continuous deployment rule uses fitted coefficients on actual
+$R$. The upper bracket refers specifically to the piecewise constant
+rule on bins.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/isotropic.pdf}
+\caption{Left, common-shell optima at $d=32$. Right, held-out
+changes in percentage points for normalized orthonormal versus
+Gaussian projection. Shading indicates pretrained files. Bars are
+paired 95 percent Student intervals across splits of the same
+collection, without multiplicity correction.}
+\end{figure}
+
+A separate paired check at $32\to8$, radius two, used 200000
+independent pairs. Shrinking by 0.956765 reduced empirical
+normalized strain from 0.09595 to 0.08792. Expanding by 1.030502
+reduced squared log half-chord loss from 0.03527 to 0.03440.
+Mean absolute relative distance error increased from 7.75 percent
+to 7.97 and 7.91 percent respectively.
+
+\subsection{Transfer to held-out rows}
+We reuse the previous split protocol \cite{main} with seeds
+3000--3019 and leave the calibration block unused. Four frozen
+files comprise Gensim mammal ($10\to5$) and HoroPCA bio-diseasome,
+ca-CSphd and phylo-tree ($50\to12$). The nine synthetic cases
+use $32\to8$. PCA uses uncentered unit directions. For the profile
+we group training spatial lengths into twelve nearly equal-count
+bins, preserving their second moments, and use 24 Gauss--Jacobi
+nodes. This faster approximation has no bin certificate. Haar
+and Gaussian use the same matrix before QR. Each metric first
+averages within a split, then across splits and equally over cases.
+Strain divides the mean squared error by the product of the two
+empirical mean squared spatial lengths. MRE and overlap with the
+original ten nearest documents are percentages.
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Frozen}&\multicolumn{3}{c}{Synthetic}\\
+ & Strain & MRE & R@10 & Strain & MRE & R@10\\
+\midrule
+Gaussian &.07149&3.57&79.02&.10417&8.72&51.65\\
+Haar     &.05097&3.06&81.09&.08410&7.72&54.46\\
+Haar profile &.04763&3.14&81.12&.07681&8.05&54.79\\
+PCA      &.00892&1.57&85.15&.04906&6.36&61.37\\
+PCA profile &.00814&1.74&85.05&.04535&6.90&61.61\\
+\bottomrule
+\end{tabular}
+\end{center}
+Haar improved mean overlap over Gaussian in all thirteen cases.
+This is descriptive. The theorem concerns population strain only.
+For example PCA profile reduced average frozen strain but increased
+strain on three of the four individual collections. The mean
+improvement was driven by mammal.
+
+\subsection{Choosing how many spatial coordinates to retain}
+A separate experiment first used seeds 4000--4019. The unweighted
+criterion sometimes concentrated almost the entire budget on
+high-radius directions. On ca-CSphd it chose a mean of 10.95 exact
+coordinates out of 12 and scored 78.07 percent overlap, versus
+82.81 percent for PCA. This motivated the balanced criterion.
+We repeated all methods on seeds 5000--5019. Half keeps
+$\lfloor k/2\rfloor$ leading spatial directions. Spectral minimizes
+$S_p$. Balanced minimizes its time-weighted version. Profile
+variants use the same selected subspace and fit the tilted law.
+All residual frames are obtained by projecting Gaussian columns
+onto the orthogonal complement and orthonormalizing. The following
+are the new splits, scored with the same unweighted metrics.
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Frozen}&\multicolumn{3}{c}{Synthetic}\\
+ & Strain & MRE & R@10 & Strain & MRE & R@10\\
+\midrule
+Haar &.05302&3.05&81.00&.08410&7.60&55.73\\
+Half &.01353&1.65&82.17&.08430&7.67&52.75\\
+Spectral &.01363&2.24&81.48&.06784&6.74&54.92\\
+Spectral profile &.01143&2.22&82.53&.05871&6.78&56.71\\
+Balanced &.01447&1.31&82.76&.06427&6.13&57.58\\
+Balanced profile &.01227&1.61&83.99&.05770&6.11&59.20\\
+PCA &.00884&1.59&84.98&.04758&6.30&61.63\\
+\bottomrule
+\end{tabular}
+\end{center}
+Balanced profile reached 79.18 percent overlap on clusters, above
+PCA at 72.59 but below Half at 79.73. On the fixed shell it scored
+26.53 versus PCA at 35.82. A split chosen for population strain
+can be poor for retrieval.
+
+\section{Limitations and open problems}
+The population result requires conditional rotational symmetry.
+A few large empirical eigenvalues can arise from extreme radii alone.
+A faster subspace estimator, a bound in terms of deviations from
+conditional uniformity, and a population optimum for relative
+distance loss remain open. The real files contain previously
+trained coordinates. These tests concern compression of unseen rows,
+without text relevance labels. Timings and near-boundary arithmetic
+depend on the platform. The numerical brackets are floating-point
+checks of exact inequalities.
+
+\begin{thebibliography}{9}\small
+\bibitem{main} \emph{Low-rank Lorentz Gram approximation} and
+\emph{Exact top-$h$ calibration along hyperbolic geodesics}.
+Companion notes in \texttt{Lorentz-Low-Rank/paper}.
+\bibitem{arya} S. Arya, A. Auddy, R. A. Clark, S. Lim, F. M\'emoli
+and D. Packer. \href{https://doi.org/10.1007/s10208-024-09678-3}
+{The Gromov--Wasserstein Distance Between Spheres}.
+Foundations of Computational Mathematics 26 (2026), 75--130.
+\bibitem{groth} J. Bri\"et, F. M. de Oliveira Filho and F. Vallentin.
+\href{https://arxiv.org/abs/0910.5765}{The positive semidefinite
+Grothendieck problem with rank constraint}.
+\bibitem{energy} J. S. Brauchart, D. P. Hardin and E. B. Saff.
+\href{https://arxiv.org/abs/1202.4037}{The next-order term for
+optimal Riesz and logarithmic energy asymptotics on the sphere}.
+\bibitem{rap} J. Liu et al.
+\href{https://arxiv.org/abs/2611.34298}{RAP: Radial-Angular Random
+Projection for Hyperbolic Representations}.
+\bibitem{split} \href{https://github.com/person0723/Hyperbolic-Retrieval/tree/main/hyperbolic-ahp/symmetric-rap/spectrum}
+{Spectral RAP}. Companion study in this repository.
+\end{thebibliography}
+\end{document}

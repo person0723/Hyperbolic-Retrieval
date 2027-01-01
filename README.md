@@ -6,8 +6,12 @@ How much geometry must a compressed embedding retain to retrieve the right docum
 | --- | --- | --- |
 | **1. Spectral projection** — Which directions should a random projection keep? | [Spectral RAP](hyperbolic-ahp/symmetric-rap/spectrum/README.md) · [Study PDF](hyperbolic-ahp/symmetric-rap/Hyperbolic_RAP_Study.pdf) | [Held-out runs](hyperbolic-ahp/symmetric-rap/spectrum/holdout.csv) · [Exponent selection](hyperbolic-ahp/symmetric-rap/exponent/) |
 | **2. Asymmetric retrieval** — Can documents and queries use different maps to preserve rankings? | [AHP](hyperbolic-ahp/README.md) · [Paper PDF](hyperbolic-ahp/AHP.pdf) | [Synthetic tests](hyperbolic-ahp/experiment/) · [RAGBench](hyperbolic-ahp/ragbench/) · [Random projections](hyperbolic-ahp/ragbench/random_charts/) |
-| **3. Low-rank approximation** — How much does the unit diagonal constraint cost in a Lorentz Gram matrix? | [Lorentz low rank](Lorentz-Low-Rank/README.md) · [Paper PDF](Lorentz-Low-Rank/paper/main.pdf) | [Metrics](Lorentz-Low-Rank/results/metrics.csv) · [Query study](Lorentz-Low-Rank/paper/query.pdf) |
+| **3. Low-rank approximation** — How much does the unit diagonal constraint cost in a Lorentz Gram matrix? | [Lorentz low rank](Lorentz-Low-Rank/README.md) · [Paper PDF](Lorentz-Low-Rank/paper/main.pdf) | [Metrics](Lorentz-Low-Rank/results/metrics.csv) · [Query study](Lorentz-Low-Rank/paper/query.pdf) · [Population optimum](Lorentz-Population/README.md) |
 | **4. Retrieval geometry** — Do separate radial coordinates help text retrieval? | [Beyond Hyperbolic RAG](Beyond-Hyperbolic-RAG/README.md) · [Paper PDF](Beyond-Hyperbolic-RAG/paper/main.pdf) | [Results](Beyond-Hyperbolic-RAG/results/summary.csv) · [Semantic axes study](Beyond-Hyperbolic-RAG/paper/axes.pdf) · [Data sources](Beyond-Hyperbolic-RAG/REFERENCES.md) |
+
+## Population optima for Lorentz compression
+
+The [population study](Lorentz-Population/README.md) solves the free-radius problem for independent radii and uniform directions. It also tests a spectral split on frozen embeddings. See the [proofs](Lorentz-Population/paper/isotropic.pdf) and [paired results](Lorentz-Population/results/isotropic/residual_summary.csv).
 
 ## Shared 16-dimensional retrieval
 
