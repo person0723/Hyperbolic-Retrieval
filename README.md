@@ -36,4 +36,4 @@ Choose a project directory and follow its README from there. Use separate enviro
 
 The repository owner proposed the research directions. AI assisted with derivations, implementation, experiments and writing. These are independent research notes.
 
-[Source revisions](SOURCES.md) records the original commits for this snapshot. Later updates to the source repositories are independent.
+[Source revisions](SOURCES.md) lists the last imported commit for each project. An hourly task checks the three source repositories for updates and copies changes into their matching directories here. Synchronization runs in one direction. Make project edits upstream to avoid conflicts.
