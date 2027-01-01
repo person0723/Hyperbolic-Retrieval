@@ -17,6 +17,8 @@ The [population study](Lorentz-Population/README.md) solves the free-radius prob
 
 The [shared-space experiment](studies/shared16/README.md) compares two query maps on the same compressed document collection. On RAGBench with Potion, changing only the query map raised top-10 overlap from 47.21% to 53.02% while labeled Recall@10 fell from 49.18% to 44.31%. Both use the same document embedding, with 5.80% mean absolute relative distance error on sampled document pairs. See the [derivations](studies/shared16/THEORY.md) and [paired results](studies/shared16/results/dual_summary.csv).
 
+A [fixed-cost random matrix construction](studies/shared16/direct/README.md) uses spectral allocation and one optional least-squares correction. On the same 12 Potion collections, the corrected version reduced total matrix construction time from 3,706 to 395 ms. Mean distance error rose from 5.80% to 5.83%, and labeled recall fell from 49.18% to 48.38%. [Theory and bounds](studies/shared16/direct/THEORY.md) cover angular Gram loss.
+
 ## Reading the results
 
 Start with [symmetric projection](hyperbolic-ahp/symmetric-rap/README.md) for a common map, or [asymmetric retrieval](hyperbolic-ahp/README.md) for a fixed corpus and incoming queries. The [low-rank study](Lorentz-Low-Rank/) works directly with pairwise geometry. The [text retrieval study](Beyond-Hyperbolic-RAG/) examines how pooling and the choice of space affect relevance.
