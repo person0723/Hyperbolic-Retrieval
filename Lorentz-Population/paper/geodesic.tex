@@ -1,0 +1,555 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Relative geodesic stress on a hyperbolic sphere}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\R}{\mathbb R}
+\newcommand{\as}{\operatorname{arsinh}}
+\newcommand{\ac}{\operatorname{arcosh}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{\bfseries Relative geodesic stress on a hyperbolic sphere\\[4pt]
+\large Sharp leading risk, a radial transition and the circle exception}
+\author{}
+\date{Research note \quad 1 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study squared relative error in actual hyperbolic distances for
+two independent uniform points on a sphere of fixed radius. When the
+source and target dimensions grow proportionally, we find the leading
+minimum over all measurable maps, with no target marginal or radial
+constraint. Normalized orthogonal projection attains it. At the next
+order the preferred common spatial scaling changes from contraction
+to expansion at a limiting radius of $\as 1$. We compute the
+finite-dimensional correction, derive a local optimum for individual
+radius adjustments, and prove a logarithmic instability when the
+output directions lie on a circle. Tests separate model predictions
+from their transfer to pretrained embeddings.
+\end{abstract}
+
+\section{Introduction}
+A preceding study \cite{pop} optimized a quadratic loss in Lorentz
+inner products. The nonlinear transformation from inner products
+to distances changes the optimization problem. Here the denominator
+is the original geodesic distance itself. All risks use independent
+pairs. The results are asymptotic or restricted to stated families.
+
+Arya et al.\ \cite{arya} establish the optimal equatorial coupling for
+$(4,2)$ Gromov--Wasserstein distortion between uniform Euclidean
+spheres. We allow the output law to vary. Bartal, Fandina and Larsen
+\cite{bfl} give Euclidean dimension bounds for several average losses
+including relative error. Our calculation seeks the constant for a
+particular hyperbolic population. RAP \cite{rap} projects directions
+and preserves radii. Our comparison uses a frame with orthonormal
+columns. Fixing it in advance suffices by isotropy. We make no
+priority claim.
+
+\section{Setting}
+In curvature $-1$, take $X=(t,sU)$ with $s=\sinh r$, $t=\cosh r$,
+$r>0$ and $U$ uniform on $S^{d-1}$. Let a prime denote an independent
+copy. Write $C=U\T U'$ and define
+\[
+ B(c)=\as(s\sqrt{(1-c)/2}),\quad b=B(0),\quad h=\tanh b,\quad
+ H=(h/b)^2 .
+\]
+Then $d(X,X')=2B(C)$. For curvature $-\kappa$ set
+$r=\sqrt\kappa\,r_{\rm physical}$. The loss is dimensionless,
+\[
+ L(F)=\E\left(\frac{d(F(X),F(X'))}{2B(C)}-1\right)^2 .
+\]
+For a fixed $d$ by $k$ orthonormal frame $P$ put
+\[
+ R=\norm{P\T U},\quad V=P\T U/R,\quad T=V\T V',\quad
+ m=\E R=\frac{\mathrm B((k+1)/2,(d-k)/2)}{\mathrm B(k/2,(d-k)/2)} .
+\]
+The projected direction $V$ is uniform and independent of
+$R$, with $R^2\sim{\rm Beta}(k/2,(d-k)/2)$. Values on the null set
+$R=0$ are immaterial. Denote by $F_p$ the map with direction $V$
+and spatial length $s\exp(p(U))$. Write $L(p)=L(F_p)$ for this family.
+At constant $p$ the output half-distance is
+$B_p(T)=\as(e^p s\sqrt{(1-T)/2})$.
+
+\section{A sharp leading term without output constraints}
+Throughout the high-dimensional arguments $k/d$ stays in a compact
+subinterval of $(0,1)$ and $r$ is fixed. Put $v=1/k-1/d$.
+\begin{theorem}\label{global}
+Over all measurable maps into $\HH^k$,
+\[
+ \inf_F L(F)=\frac H4 v+o(d^{-1}),\qquad
+ L(0)=\frac H4 v+O(d^{-2}).
+\]
+The lower bound holds also for couplings with unrestricted output
+law sampled independently across the two points.
+\end{theorem}
+
+\paragraph{Moment estimates.}
+For two independent uniform directions in dimension $j$ their
+inner product $W$ has $(1-W)/2\sim{\rm Beta}((j-1)/2,(j-1)/2)$.
+Thus $\E W^{2i}=(1/2)_i/(j/2)_i$ with rising factorials. For each
+fixed $a>0$, $\E(1-W)^{-a}$ is bounded as $j\to\infty$, by the beta
+integral. Hence Taylor remainders away from $|W|\le1/2$ with any
+fixed inverse powers of $1-W$ are negligible to any polynomial
+order by H\"older and sufficiently high moments. These estimates
+apply jointly to $C,T$ for projection, also given one input $U$,
+since each marginal retains its spherical law.
+
+\begin{proof}
+For projection, $\E CT=m^2/k=1/d+O(d^{-2})$, by conditioning on
+the projected lengths and using the beta ratio. The linear part
+of $B(T)/B(C)-1$ is $-h(T-C)/(2b)$. Joint sign symmetry kills
+degree three after squaring. The moment estimates prove the upper
+formula.
+
+For the lower bound consider any sequence with risk $O(d^{-1})$.
+Write $Y$ for the output, $D=d(Y,Y')$. Since $B(C)\le r$ and
+$\E(B(C)-b)^2=O(d^{-1})$, we have
+$\E(D-2b)^2=O(d^{-1})$. We detail two restrictions of the law to
+avoid assuming any tail bounds on the output.
+
+\emph{First restriction.} Averaging over the second point supplies
+a center with $\E(d(Y,y_0)-2b)^2=O(d^{-1})$. Keep the ball of radius
+$2b+1$ there, losing probability $O(d^{-1})$. Condition individual
+samples independently. Move the normalized Lorentz mean of the
+retained outputs to the origin. The mean is future timelike by
+convexity of the future cone. In coordinates centered at $y_0$ its
+spatial to temporal ratio is at most $\tanh(2b+1)$, so the new outputs
+are still in a ball of fixed radius. Write $Y=(a,Z)$, now $\E Z=0$.
+Because $\cosh$ is Lipschitz on bounded intervals and $\cosh(2b)=t^2$,
+\[
+ \E(aa'-Z\T Z'-t^2)^2=O(d^{-1}).
+\]
+Taking conditional expectations gives
+$\E(a\,\E a-t^2)^2=O(d^{-1})$, whence
+$\E(a-t)^2=O(d^{-1})$ and $\E(Z\T Z')^2=O(d^{-1})$.
+
+\emph{Second restriction.} Keep $|\delta|=|a-t|\le d^{-1/8}$,
+losing another $O(d^{-3/4})$. Expectations below are conditional
+on the retained individual law. Put $W=Z/\norm Z$, $Q=W\T W'$.
+Since $\norm Z=s+O(|\delta|)$ and $s>0$, we get
+\[
+ \norm{\E W}=O(d^{-1/2}),\qquad
+ \E Q^2=\tr((\E WW\T)^2)=O(d^{-1}),\qquad \E Q^2\ge1/k.
+\]
+Here the changed mean of the bounded spatial vector is
+$O(d^{-3/4})$. The input marginal is dominated by the uniform law
+times $1+O(d^{-3/4})$. Cauchy--Schwarz on the discarded event and
+the fourth moment give $\E C^2=1/d+o(d^{-1})$. Also
+\[
+ \E CQ=\norm{\E UW\T}_{\rm F}^2\le
+ \norm{\E UU\T}_{\rm op}\E\norm W^2\le (1+o(1))/d
+\]
+by applying scalar Cauchy--Schwarz to each column.
+
+\emph{Controlling nonlinear output angles.}
+Put $J(q)=b-B(q)$. Its Taylor series has positive coefficients
+starting with $h q/2$, since
+$J'(q)=h(1-q)^{-1/2}(1-h^2q)^{-1/2}/2$.
+Absolute summability follows by taking $q\uparrow1$.
+For every integer $i\ge1$, $\E Q^i=\norm{\E W^{\otimes i}}^2\ge0$.
+Squaring the series therefore gives
+\[
+ \E J(Q)^2\ge (h^2/4)\E Q^2.
+\]
+Furthermore $|J(q)-hq/2|\le Kq^2$ on $[-1,1]$ by continuity
+and Taylor expansion at zero. Thus
+$\E C J(Q)=(h/2)\E CQ+o(d^{-1})$, by splitting
+$|C|\le d^{-1/8}$ from its negligible tail. This step accommodates
+rare large values of $|Q|$.
+
+\emph{Radial deviations.}
+Expansion of the half-distance at $a=a'=t,Q=0$ in the time
+coordinates, retaining its exact value at $t,t,Q$, gives
+\[
+ D/2=B(Q)+\frac{t}{2\sinh(2b)}(\delta+\delta')+o_{L^2}(d^{-1/2}).
+\]
+Indeed on $|Q|\le1/2$ the error is bounded by a constant times
+$\delta^2+(\delta')^2+|Q|(|\delta|+|\delta'|)$. Elsewhere the triangle
+inequality along radial geodesics bounds it by a constant times
+$|\delta|+|\delta'|$. Use the uniform cutoff and $\E Q^2=O(d^{-1})$.
+The cross terms of $\delta$ with $C$ and $J(Q)$ are $o(d^{-1})$.
+For $C$, use $\norm{\E U}=O(d^{-3/4})$ and
+$\norm{\E\delta U}=O(d^{-1/2})$. For $J(Q)$ the quadratic remainder
+uses the cutoff, and
+\[
+ |\E\delta Q|\le\norm{\E W}\sqrt{\E\delta^2}
+                   \sqrt{\norm{\E WW\T}_{\rm op}}=O(d^{-5/4}),
+\]
+since the operator norm is bounded by the Frobenius norm.
+We may now drop the nonnegative squared radial term.
+With $B(C)=b-hC/2+O_{L^2}(d^{-1})$ this yields
+\[
+ \E(D/2-B(C))^2\ge \tfrac{h^2}4(1/k-1/d)+o(d^{-1}).
+\]
+On $|C|\le d^{-1/8}$ the denominator squared equals $b^2+o(1)$.
+The omitted tail contributes $o(d^{-1})$ to the bounded numerator
+on the restricted law. Restoring the retained probability squared
+and discarding all other nonnegative costs proves the claim.
+\end{proof}
+
+\section{Which way should the radius move?}
+\begin{proposition}[Fixed dimensions]
+For $d\ge4$, $2\le k<d$, take any global minimizer $p_r$ among
+constant log multipliers. Write $X_0=\sqrt{(1-C)/2}$ and
+$Y_0=\sqrt{(1-T)/2}$. Then
+\[
+ \lim_{r\downarrow0}e^{p_r}=
+ \frac{\E(Y_0/X_0)}{\E[(Y_0/X_0)^2]}<1,\qquad
+ \lim_{r\to\infty}p_r=\E\log X_0-\E\log Y_0>0.
+\]
+Here the denominator on the left denotes the second moment.
+\end{proposition}
+\begin{proof}
+At zero radius the loss tends locally uniformly in the multiplier
+to $\E(\lambda Y_0/X_0-1)^2$ by dominated convergence, since
+$\E X_0^{-2}<\infty$. The optimum is interior because the derivative
+at multiplier zero is negative. Large multipliers are excluded
+uniformly for small radii by restricting to $Y_0>1/2$ and using
+$\as(\lambda s/2)/r$, which grows without bound along
+$\lambda\to\infty$, $r\downarrow0$.
+
+To see strict contraction use the spherical integral operator with
+kernel $(1-C)^{-1}$. Its degree-$j$ eigenvalue divided by its
+constant eigenvalue is $j!/(d-2)_j$. Indeed the Funk--Hecke formula
+integrates the normalized Jacobi polynomial with equal parameters
+$a=(d-3)/2$ against $(1-c^2)^a/(1-c)$. Rodrigues' formula and
+$j$ integrations by parts give the ratio
+\[
+ \frac{j!}{2^j(a+1)_j}
+ \frac{\int_{-1}^1(1-c)^{a-1}(1+c)^{a+j}\,dc}
+ {\int_{-1}^1(1-c)^{a-1}(1+c)^a\,dc}=\frac{j!}{(2a+1)_j}.
+\]
+Boundary terms vanish since $a>0$. On mean-zero functions degree
+one is strictly largest. The coordinates of $V$ are mean zero with
+total squared norm one and cannot all be linear, since a linear
+map to lower dimension cannot preserve the norm on the sphere.
+It follows that $\E[T/(1-C)]<\E[C/(1-C)]$. Hence
+$\E[(Y_0/X_0)^2]>1$, proving the sign by Cauchy--Schwarz.
+
+At infinity $r^2 L(p)$ converges locally uniformly to
+$\E(p+\log Y_0-\log X_0)^2$. Use $r/B(C)\le1/X_0$ and
+$|\as(sx)-r|\le|\log x|$ for $x>0$. H\"older applies since a
+slightly higher inverse moment than two exists and the log moments
+are finite. An escaping sequence of $p$ gives divergent scaled cost
+on a positive-probability event where both chords are bounded below.
+Existence at fixed $r$ follows similarly by continuity and coercivity
+at large multipliers. Finally the expected log half-chord in dimension
+$j$ is $\{\psi((j-1)/2)-\psi(j-1)\}/2$. It increases strictly with
+$j$ by expanding $\log(1-C)$ in even moments after sign averaging.
+\end{proof}
+
+\section{The high-dimensional transition and local profile}
+Put
+\[
+ a=\frac{1-3h^2}{8},\qquad
+ c=\frac{1-h^2}{4}+\frac{h}{2b},\qquad \gamma=d/k-1 .
+\]
+\begin{theorem}\label{profile}
+In the proportional limit the global constant minimizer $p_c$ is
+unique for sufficiently large $d$ and
+\[
+ p_c=-av+O(d^{-2})
+ =\frac{\sinh^2 r-1}{4(\sinh^2 r+2)}v+O(d^{-2}).
+\]
+In a fixed sufficiently small ball $\norm p_\infty\le\delta$ of
+measurable adjustments with direction $V$, there is a unique
+minimizer $p_*$ up to null sets. It is a function of $R$ and satisfies
+\[
+ \norm{p_*-\widehat p}_{L^2}=O(d^{-2}),\qquad
+ \widehat p=-av+\frac{2cm}{k}(R-m).
+\]
+The gain beyond the best constant is
+\[
+ L(p_c)-L(p_*)=Hc^2\gamma\,d^{-3}+o(d^{-3}).
+\]
+\end{theorem}
+\begin{proof}
+Write $\Phi(c_1,t_1)=(B(t_1)-B(c_1))\tanh B(t_1)/B(c_1)^2$.
+The first variation at zero in direction $f$ equals
+$2\E[f(U)G(U)]$, where $G=\E[\Phi(C,T)\mid U]$. This follows
+by symmetry of the two points and differentiation of $B_p$ for
+constant $p$. For $W=T-C$ the expansion through degree two is
+\[
+ \Phi(C,T)/H=-W/2+a W^2+(2a-c)CW+O((|C|+|T|)^3).
+\]
+Indeed $B'(0)=-h/2$, $B''(0)=-h(1+h^2)/4$. Equivalently the
+quadratic part is $a(T^2-C^2)+c(C^2-CT)$.
+Conditional joint sign symmetry removes the cubic term too.
+Since $\E[CT\mid U]=Rm/k$, the moment estimates yield uniformly
+\begin{equation}\label{grad}
+ G/H=av+c(1/d-Rm/k)+O(d^{-2}).
+\end{equation}
+Stirling expansion gives $m^2/k=1/d-\gamma/(2d^2)+O(d^{-3})$.
+Hence $\E G/H=av+O(d^{-2})$.
+
+Here are details justifying the functional Taylor estimates.
+The pairwise squared relative loss at log multipliers $p,q$ uses
+the output half-distance
+\[
+ Z=\as\sqrt{\sinh^2((r_p-r_q)/2)+e^{p+q}s^2(1-T)/2},
+ \qquad r_p=\as(e^p s).
+\]
+At $C=T=p=q=0$ the Hessian of the pair loss has every entry $H/2$.
+On a small fixed box in $p,q$ its derivatives through order three
+are bounded by a constant times
+$(1-C)^{-1}(1-T)^{-3}$, directly by the formula. At sufficiently
+large $d,k$ all needed conditional integrals exist. On the central
+angular region Taylor expansion and the uniform moment estimates
+therefore bound the conditional mean absolute error of each Hessian
+entry from $H/2$ by $O(d^{-1/2}+\delta)$, also conditioning on the
+other input instead. Using $2|ff'|\le f^2+(f')^2$ yields
+\[
+ L''(p)[f,f]=H\{\E f^2+(\E f)^2\}
+    +O(d^{-1/2}+\norm p_\infty)\E f^2.
+\]
+This establishes uniform strong convexity on the ball. Completeness
+of this closed subset of $L^2$ gives existence by the midpoint
+inequality on a minimizing sequence, with continuity following from
+the derivative bounds. Invariance under simultaneous rotations of
+the projected and discarded blocks and uniqueness imply dependence
+only on $R$ (or average over the two compact groups).
+For constants the Hessian at zero is $2H+O(d^{-1})$ by sign
+symmetry. Every global constant optimum tends to zero because the
+risk at zero vanishes and on the concentrated region $C,T\to0$ a
+constant separated from zero has positive limiting cost, uniformly
+by monotonicity of $B_p$. This proves the first assertion.
+
+For clarity, the derivative at a constant $p=O(d^{-1})$, represented
+as an $L^2$ gradient, is $2G+2Hp+O(d^{-2})$ uniformly by conditional
+sign symmetry applied to the Hessian. Thus at $p_c$ the gradient is
+$-2Hcm(R-m)/k+O(d^{-2})$. Put $u=2cm(R-m)/k$. Then
+$\E u=0$, $\norm u_\infty=O(d^{-1})$ and
+$\E u^2=2c^2\gamma d^{-3}+O(d^{-4})$ by $\E R^2=k/d$.
+By polarization the Hessian remainder has operator norm
+$O(d^{-1/2})$ along the segment from $p_c$ to $p_c+u$.
+Its contribution to the gradient is $O_{L^2}(d^{-2})$.
+The leading Hessian sends $u$ to $Hu$. The gradient at $p_c+u$
+is therefore $O_{L^2}(d^{-2})$. Strong convexity bounds distance
+to $p_*$ by $O(d^{-2})$ and remaining gain by $O(d^{-4})$.
+Taylor expansion along this segment gives gain
+$H\E u^2/2+o(d^{-3})$, proving the theorem.
+\end{proof}
+
+\begin{proposition}[Displacement of the crossing]
+Write $r_0=\as 1$ and evaluate subscripts zero at $r_0$.
+The zero of the common-scale derivative at $p=0$ near $r_0$ is
+locally unique for large $d$ and satisfies
+\[
+ r_d=r_0+\frac{6}{\sqrt2\,d}
+ \left\{\frac{c_0}{2}+\frac{5/3+\sqrt{H_0}}{12}
+                  +\frac{11\gamma}{72}\right\}+o(d^{-1}).
+\]
+\end{proposition}
+\begin{proof}
+The expansions are uniform in a compact neighborhood of $r_0$,
+also after one $r$ derivative by the same moment bounds.
+As $a'(r_0)=-\sqrt2/6$, \eqref{grad} gives local uniqueness.
+At $r_0$ the quadratic expectation divided by $H_0$ contributes
+$c_0\gamma/(2d^2)+O(d^{-3})$. To evaluate degree four, along a
+subsequence of convergent $k/d$, $\sqrt d(C,W)$ tends to independent
+centered normals of variances $1,\lim\gamma$. Indeed
+$C=RR'T+\sqrt{1-R^2}\sqrt{1-(R')^2}\,J$ with $J$ the independent
+discarded inner product. Use concentration of $R$ and the Gaussian
+representation of the two spheres. Moment convergence follows from
+the bounds above. In $\Phi(C,C+W)/H_0$ the pure $C$ terms vanish.
+The coefficient of $C^2W^2$ is $(5/3+\sqrt{H_0})/12$:
+the $W^2$ coefficient as a function of $C$ is
+\[
+ \frac{(\tanh B(C)/B(C))^2}{H_0(1-C)^2}
+ \frac{1-3\tanh^2B(C)}8 .
+\]
+For $W^4$ the coefficient is $11/216$, by expanding at $C=0$
+using $\tanh B(W)=\sqrt{(1-W)/(3-W)}$.
+The mixed odd moments vanish in the Gaussian limit. Thus the
+quartic expectation is
+$[\gamma(5/3+\sqrt{H_0})/12+11\gamma^2/72]/d^2+o(d^{-2})$.
+The subsequence argument applies to every limiting dimension
+ratio. Dividing by $-a'(r_0)v$ gives the displacement.
+\end{proof}
+
+\section{An instability in target dimension two}
+\begin{theorem}\label{circle}
+Let $d\ge4$, $k=2$ and retain the normalized projected direction.
+For any constant spatial length $S>0$, replace it by
+$S\exp(\epsilon\,\operatorname{sign}U_3)$ in coordinates where
+the frame takes the first two coordinates. For the resulting loss
+$L_\epsilon$,
+\[
+ L_0-L_\epsilon\sim
+ \frac{2S}{\pi(1+S^2)}
+ \E\left[\frac{\mathbf 1_{\{\text{opposite signs}\}}}{A_0}\right]
+ \epsilon^2\log(1/|\epsilon|),
+\]
+where $A_0$ is the input half-distance after setting the projected
+azimuths equal. In particular no positive common scale is a local
+minimum among all such bounded pointwise perturbations.
+\end{theorem}
+\begin{proof}
+Condition on both projected lengths and both discarded directions.
+The unsigned azimuthal difference $\theta$ is uniform on $[0,\pi]$.
+Let $A_\theta=B(C)$ and $b_\theta=\as(S\sin(\theta/2))$.
+We have $A_\theta\ge A_0$ and $\E A_0^{-1}<\infty$.
+Indeed the folded vector $(R,U_3,\ldots,U_d)$ on the hemisphere of
+$S^{d-2}$ has density proportional to $R$ relative to surface measure
+by the beta law. This bounded density and local integrability of
+inverse chord length in dimension at least two prove the claim.
+Also $\E A_\theta^{-2}<\infty$ when averaging over all variables.
+
+For equal signs, reflection of the discarded coordinates cancels
+the first variation, so their total change is $O(\epsilon^2)$ by
+bounded common-scale derivatives and the last integrability estimate.
+For opposite signs the output half-distance is
+\[
+ b_\theta+\Delta=\as\sqrt{S^2\sin^2(\theta/2)+M^2},
+ \quad M=\sinh((\as(Se^\epsilon)-\as(Se^{-\epsilon}))/2).
+\]
+Here $M^2\sim S^2\epsilon^2/(1+S^2)$. The gain is
+$2\Delta/A_\theta-(2b_\theta\Delta+\Delta^2)/A_\theta^2$.
+The second numerator is bounded by $M^2$ since
+$x\mapsto\as^2(\sqrt x)$ has derivative at most one.
+For the first term,
+$\Delta\le K\min(|M|,M^2/\theta)$.
+On $K_1|M|\le\theta\le\eta$,
+$\Delta=(1+O(K_1^{-2}+\eta^2))M^2/(S\theta)$ by rationalizing
+the square root. At fixed $K_1,\eta$ the excluded intervals
+contribute only $O_{K_1,\eta}(M^2)$ to the integral of $\Delta$.
+Continuity of $1/A_\theta$ at zero almost surely, then
+$K_1\to\infty$, $\eta\downarrow0$, identifies the logarithmic
+coefficient. Dominated convergence uses the preceding bound
+and $1/A_0$. The coefficient is strictly positive.
+\end{proof}
+The perturbation uses a discarded coordinate. This refutes constant
+radius optimality. It does not rule out a different optimum depending
+only on projected length.
+
+\section{Numerical checks}
+The tensor quadrature uses independent beta nodes for $R^2,(R')^2$,
+$(1+T)/2,(1+J)/2$. We integrate inverse input half-distances and
+their squares over $J$ before solving the stationarity equations.
+A scalar root search finds stationary common shifts and crossings.
+A vector root solver starts at $\widehat p$ on the radial nodes.
+These are numerical stationary points, without a global guarantee
+at each finite dimension. The initial tensor costs $O(n^4)$ in work
+and storage for order $n$, then each gradient evaluation costs
+$O(n^3)$. Applying $\widehat p$ to one new point needs one frame
+product and scalar operations, $O(dk)$ overall.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/geodesic.pdf}
+\caption{A and B use $k=d/4$. B uses $r=2$ and compares the common
+stationary shift with the fitted profile. C uses $d=8,k=2,r=2$.
+The predicted line is anchored at the smallest perturbation.}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+ $d$ & $k$ & Crossing & Corrected & $p_c$ at $r=2$ &
+ $d^3$ times gain\\
+\midrule
+16 &4 &1.17669&1.13933&.044705&.206686\\
+32 &8 &1.01931&1.01035&.021462&.136104\\
+64 &16&.94808&.94586&.010130&.111176\\
+128&32&.91417&.91362&.004887&.100416\\
+512&128&.88947&.88944&.001187&.093010\\
+2048&512&.88339&.88339&.000294&.091243\\
+\bottomrule
+\end{tabular}
+\end{center}
+Orders 12, 20 and 32 were evaluated. Across twelve dimension
+pairs the largest change in the crossing from order 20 to 32 was
+below $0.000066$. The scaled gain in the table tends theoretically
+to $0.090662$ (rounded). At $32\to8$, $r=2$ the leading formula
+gives $0.007286$ versus $0.010822$ for hard projection by quadrature.
+The leading term alone is a poor finite-dimensional estimate here.
+
+\paragraph{Independent pair experiment.}
+For each of four dimension pairs we drew 32 batches of 12000
+independent pairs (seeds 11000--11031), each paired with its
+simultaneous sign reversal of $C,T$. We reused draws across radii.
+At $32\to8$, $r=2$, the mean risk of hard projection was 0.010798.
+The common shift reduced it by $0.0001425\pm0.0000022$. Adding
+$2cm(R-m)/k$ to that numerical shift reduced it by a further
+$0.00000387\pm0.00000032$. Intervals are paired 95 percent Student
+intervals across batches, without multiplicity correction. Using
+the explicit $\widehat p$ in place of the numerical common shift
+improved on the common shift by $0.00000156$ at $r=2$ but lost
+$0.00000409$ at $r=3.5$. The centered correction and the full
+asymptotic approximation are different experiments.
+
+\paragraph{A failed solve and its explanation.}
+At $8\to2$ several smooth profile solves failed. We excluded this
+case from the smooth grid and separately tested Theorem~\ref{circle}.
+The numerical failure alone does not identify its cause. We used
+piecewise Gauss--Legendre integration with decade boundaries near
+zero and three orders for the beta variables. Given discarded
+inner product $J$, the opposite-sign probability is
+$\arccos(J)/\pi$ by planar rotational invariance. We evaluate loss
+differences by rationalization to avoid subtracting two nearly
+identical means. At $r=2$ and $S=3.8534$ the baseline loss is
+approximately $0.118901$. A perturbation of $0.05$ improves it by
+$0.000101$, whereas $0.2$ raises it by $0.001127$. The secant slope
+of gain divided by $\epsilon^2$ against $\log(1/\epsilon)$, from
+$10^{-5}$ to $10^{-7}$, is $0.05010$ against a predicted $0.05010$.
+Only the slope is predicted at this order.
+
+\paragraph{Off-model transfer.}
+We evaluated the explicit rule using the actual radius of each row
+on the four frozen Poincar\'e files and nine synthetic generators
+described in \cite{pop}. The Haar frame is independent of the data.
+PCA uses uncentered training directions. We reuse the original
+60 percent document split for frozen files and 128 documents for
+synthetic cases. The calibration rows are unused. There are 20 fresh
+splits per case, seeds 12000--12019. Equal-weight means on the four
+files are below. MRE denotes absolute relative error. Overlap refers
+to original top-ten neighbours of held-out rows.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Method & Squared relative risk & MRE (percent) & Overlap (percent)\\
+\midrule
+Haar hard &.002617&2.916&81.315\\
+Haar explicit &.002582&2.924&81.312\\
+PCA hard &.003095&1.591&85.370\\
+PCA explicit &.002926&1.714&85.370\\
+\bottomrule
+\end{tabular}
+\end{center}
+The squared loss fell on all thirteen case means for Haar and
+twelve for PCA, with the anisotropic generator the exception.
+The frozen mean absolute error increased for both. The data indicate
+no meaningful improvement in frozen top-ten overlap.
+
+\section{Limitations and open questions}
+The unrestricted theorem identifies only the leading term. The
+higher-order comparison keeps the angular map fixed. A change of
+angles might improve the second-order coefficient. The crossing
+describes a common scaling on one shell. Mixed radii and a learned
+frame violate the model. A lower bound at the next order for
+arbitrary maps and a theory of optimal nonconstant profiles for
+circle targets remain open. Frozen rows are held out during
+compression only. None of these experiments tests semantic relevance.
+
+\begin{thebibliography}{9}\small
+\bibitem{pop} \emph{Population optima for low-rank Lorentz Gram
+approximation}. Companion note in \texttt{paper/isotropic.pdf}.
+\bibitem{arya} S. Arya, A. Auddy, R. A. Clark, S. Lim, F. M\'emoli
+and D. Packer. \href{https://doi.org/10.1007/s10208-024-09678-3}
+{The Gromov--Wasserstein Distance Between Spheres}.
+Foundations of Computational Mathematics 26 (2026), 75--130.
+\bibitem{bfl} Y. Bartal, O. N. Fandina and K. G. Larsen.
+\href{https://arxiv.org/abs/2107.06626}{Optimality of the
+Johnson--Lindenstrauss Dimensionality Reduction for Practical Measures}.
+\bibitem{rap} J. Liu et al.
+\href{https://arxiv.org/abs/2611.34298}{RAP: Radial-Angular Random
+Projection for Hyperbolic Representations}.
+\end{thebibliography}
+\end{document}

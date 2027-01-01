@@ -4,7 +4,45 @@
 
 The repository owner proposed approaching hyperbolic compression as a Lorentz Gram problem. AI assisted with derivation, code, literature review, experiments and writing. This research note follows [the finite-sample study](../Lorentz-Low-Rank/) and is maintained directly in the unified repository. The results have not been independently reviewed. We make no priority claim.
 
-## The question
+## Relative geodesic stress
+
+[Follow-up paper (8 pages)](paper/geodesic.pdf) · [Proof source](paper/geodesic.tex) · [Implementation](src/geodesic.py) · [All measurements](results/geodesic/)
+
+For a uniform shell of radius $r$ in curvature $-1$, let $b=\operatorname{arsinh}(\sinh r/\sqrt{2})$. As $k/d$ stays away from zero and one, the infimum over **all measurable maps** of expected squared relative distance error between independent points is
+
+$$
+\frac{\tanh^2 b}{4b^2}\left(\frac1k-\frac1d\right)+o(d^{-1}).
+$$
+
+Normalized orthogonal projection preserving radii attains the leading term. This asymptotic equivalence can be inaccurate at training dimensions. For $32\to8$ at radius 2 the leading term gives 0.007286, compared with numerical risk 0.010822.
+
+Within the normalized projection family, the leading optimal common log multiplier on spatial length is
+
+$$
+p=\frac{\sinh^2 r-1}{4(\sinh^2 r+2)}\left(\frac1k-\frac1d\right).
+$$
+
+The limiting sign change occurs at radius 0.88137. The finite-dimensional crossing for $32\to8$ is about 1.01931. A local profile depending on projected length improves the optimal common shift by order $d^{-3}$ in the proportional regime. At $k=2$, a perturbation using one discarded sign strictly improves every constant output shell for sufficiently small amplitudes. See Section 6 for the logarithmic gain.
+
+![Sign change, size of profile improvement and circle instability](figures/geodesic.png)
+
+The [paired Monte Carlo trials](results/geodesic/paired.csv) use 32 independent batches, each with 12000 pairs plus an antithetic evaluation. The [quadrature sweep](results/geodesic/curves.csv) compares three orders. The [circle check](results/geodesic/circle.csv) resolves near-coincident azimuths separately. A stationary numerical profile does not certify an unrestricted finite-dimensional optimum.
+
+On four frozen embedding collections, replacing fixed radii by the explicit profile for an orthonormal random frame reduced mean squared relative error from 0.002617 to 0.002582. Mean absolute relative error increased from 2.916% to 2.924%. Top-ten overlap stayed near 81.31%. The [transfer study](results/geodesic/transfer_summary.csv) applies the single-shell rule at each input radius as a heuristic, with 20 new splits per collection. Results here measure fidelity to original distances and neighbours.
+
+Run from this directory with the environment and sibling project described below. The first two experiments require no downloads. Only the transfer experiment needs the external embedding cache.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m unittest discover -s tests -v
+python -m experiments.geodesic
+python -m experiments.circle
+python -m experiments.geodesic_transfer
+python -m experiments.plot_geodesic
+(cd paper && pdflatex -halt-on-error geodesic.tex && pdflatex -halt-on-error geodesic.tex)
+```
+
+## Lorentz Gram loss
 
 How well could *any* measurable compression map do, given unlimited data? Let the spatial part of a hyperboloid point be $sU$, with $s=\sinh r$ of finite second moment and $U$ uniform on the unit sphere independently of $s>0$. Minimize the expected squared error in the Lorentz inner product of two independent points.
 
