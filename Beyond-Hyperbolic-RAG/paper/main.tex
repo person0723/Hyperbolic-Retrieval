@@ -1,0 +1,360 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,xcolor,fancyhdr}
+\definecolor{ink}{RGB}{23,59,87}
+\definecolor{teal}{RGB}{0,107,106}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Beyond Hyperbolic RAG. When do separate radial coordinates help retrieval?}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Beyond Hyperbolic RAG}
+\fancyhead[R]{\small\color{ink}Geometry and dense retrieval}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\arcosh}{arcosh}
+\DeclareMathOperator{\artanh}{artanh}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Exp}{Exp}
+\title{\color{ink}\LARGE\bfseries Beyond Hyperbolic RAG\\[4pt]
+\large When do separate radial coordinates help retrieval?}
+\author{\small Independent research report}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+A product of hyperbolic spaces has multiple radial coordinates. We ask when they help nearest-neighbor retrieval. A four-token counterexample disproves a universal projected-radius comparison in HypRAG. We give a covariance criterion, a closed-form regularized centroid and a bound relating fixed-radius product scoring to blockwise cosine. On synthetic hierarchies alignment improves global metric fit without guaranteeing neighborhood preservation. On 623 official BEIR queries with full candidate sets represented by titles, a frozen two-factor model loses to cosine by 0.113 and 0.040 nDCG@10. Fixing the radii recovers the loss, but the nonlinear distance improves over matched blockwise cosine by less than 0.0001 on both collections. We find no compelling evidence for independent semantic depth coordinates in this setting.
+\end{abstract}
+
+\section{Question and scope}
+A query may identify a very specific intervention but name only a broad class of diseases. A document can reverse these roles. If the two taxonomies vary independently, matching their total depth erases a distinction relevant to the query. A single hyperbolic encoder could still distinguish the cases by angle. The issue is whether the metric preserves large rectangles of independent variation, and whether an encoder actually supplies coordinates for such rectangles. We examine these questions separately.
+
+HypRAG \cite{hyp} uses exponential volume growth to motivate a radial model of specificity. Its fully Lorentzian and hybrid architectures use geometric pooling and a negative geodesic similarity in contrastive retrieval. The fully hyperbolic path includes masked language modeling. The hybrid path starts from pretrained Euclidean features. Their training gives radii an opportunity to acquire semantic content. The model here has no retrieval training. It isolates geometric operations on the same frozen token states. No generator, faithfulness score or answer assessment enters the comparison.
+
+We distinguish three contributions of this study. We derive an exact criterion for projected radial monotonicity and give a finite counterexample to a published universal comparison. We construct an origin-dependent radial regularization of a known centroid. We test its one- and two-factor versions with controls for lexical weighting, dimension and the final metric. These are project contributions without a claim of bibliographic priority. The geometry of the ambient spaces is standard.
+
+\section{What a product can represent}
+\subsection{Known geometry and a retrieval obstruction}
+Use curvature $-1$ and the convention
+\[
+ \HH^d=\{(t,z):t^2-\norm z^2=1,\ t>0\},\qquad
+ \cosh d(x,y)=t_x t_y-z_x^\top z_y .
+\]
+At $o=(1,0)$ write $x=(\cosh r,\sinh r\,u)$ with $\norm u=1$.
+The time coordinate is HypRAG's depth, while $r$ is the distance from $o$. They induce the same ordering but their averages need not agree. For angle $\theta$ the distance identity becomes
+\begin{equation}\label{eq:law}
+ \cosh d=\cosh(r-s)+\sinh r\sinh s\,(1-\cos\theta).
+\end{equation}
+Thus two candidates at the same angular error can be ranked differently by depth. If the candidate radius is fixed and the query is away from $o$, ranking is exactly cosine ranking. In particular, applying an exponential map to unit-normalized means and changing the ambient curvature alone cannot establish a retrieval advantage.
+
+The normal Jacobi field of a unit angular perturbation has length $\sinh r$ by the equation $J''-J=0$ in a parallel frame. Its Euclidean counterpart has length $r$. The Jacobian $\sinh^{d-1}r$ explains why tree levels can spread out. It is a statement about available volume. A finite sample need not be distributed as volume. On the product, the squared distance is the sum of squared factor distances. A plane spanned by velocities in different factors is flat. Along a product geodesic with factor speeds $v_j$, the normal Jacobi multipliers within factors are $\sinh(v_j r)/v_j$, with limit $r$ at zero speed. The volume entropy is $\sqrt{\sum_j(d_j-1)^2}$ for unit-curvature hyperbolic factors of dimensions $d_j\ge2$. Indeed the polar integral over $\sum r_j^2\le R^2$ has exponential rate given by maximizing $\sum (d_j-1)r_j/R$ on that ball, with the lower bound obtained on interior cones approaching the maximizing ray. Splitting the dimension trades some exponential growth for independent variation.
+
+For any four points let $\delta_4$ be half the gap between the largest two of the three sums of opposite-pair distances. A tree has $\delta_4=0$. Real hyperbolic space of curvature $-\kappa^2$ has $\delta_4\le\log(2)/\kappa$ by strong hyperbolicity of CAT$(-1)$ spaces and scaling \cite{nica}.
+
+\begin{proposition}[A finite scale test]\label{prop:square}
+Suppose each of two geodesic metric spaces contains a segment of length $L$. If the four corners of their product square are mapped to curvature $-\kappa^2$ with all six distances within additive error $\epsilon$ of their targets, then
+\[
+ 2\epsilon\ \ge\ (\sqrt{2}-1)L-\log(2)/\kappa .
+\]
+\end{proposition}
+\begin{proof}
+The three sums are $2L,2L,2\sqrt{2}L$. Sorting is nonexpansive in the maximum norm. The perturbation of any sum is at most $2\epsilon$, hence that of the half-gap is at most $2\epsilon$. Apply the preceding hyperbolicity bound.
+\end{proof}
+The statement is dimension free. Its scale matters. Taking curvature close to zero weakens the obstruction. The bound does not rule out ordinal agreement on a finite candidate set, and four corners alone do not distinguish a product from a Euclidean plane.
+
+\subsection{Space selection before optimization}
+Gu et al.\ \cite{gu} learn mixed products and use graph curvature heuristics to select a signature. A compact spherical factor could encode periodic equivalence if the data showed stable wrap-around neighborhoods. Positive curvature introduces cut loci and can make intrinsic means ambiguous. A Euclidean factor accommodates additive attributes. Nonconstant curvature in $dr^2+f(r)^2g_{\mathbb S}$ would allow scale-dependent angular magnification. Its radial and tangential curvatures are $-f''/f$ and $(1-(f')^2)/f^2$ for $f>0$. One would need evidence for a common depth coordinate and a reproducible growth profile to estimate $f$. The two-factor product already has nonconstant sectional curvature across tangent planes, despite being homogeneous.
+
+
+The Cartan decomposition of a noncompact symmetric space supplies a more demanding alternative \cite{lopez,spd}. With the affine invariant metric on $\mathrm{SPD}(n)$ the relative matrix is $P^{-1/2}QP^{-1/2}$. Its ordered log eigenvalues $h$ lie in a Weyl chamber and $d(P,Q)=\norm h_2$. Restricting to unit determinant gives $\mathrm{SL}(n,\RR)/\mathrm{SO}(n)$, where $\sum h_i=0$ and the rank is $n-1$. Commuting diagonal logarithms span a flat. In the group convention $g=k_1\exp(H)k_2$ with $H=\diag(h)/2$, the positive roots are $H_i-H_j$ for $i<j$. Jacobi growth depends on these gaps and degenerates to linear growth along commuting directions. Consequently spectral anisotropy can matter even at equal total distance. An ordered eigenvalue has no fixed linguistic identity across pairs, especially at a wall. Without evidence for rotating semantic axes or observed covariance matrices, cubic pairwise eigensolves are hard to justify against linear scans in a direct product.
+
+A Busemann score $b_u(x)=\log(t-z^\top u)$, normalized to vanish at $o$, measures directed progress toward the boundary direction $u$ and equals $-r$ on its ray. It could rank descendants ahead of exact-depth matches, changing the relevance question. Transport would preserve competing token senses at a cost in memory and matching time \cite{wmd,gauss}. We use symmetric finite-point distances and a single vector per item for a controlled comparison.
+
+\section{Does outward weighting survive projection?}
+\subsection{An exact criterion}
+For $x_i=(t_i,z_i)\in\HH^d$, let $w_i>0$. Zero-weight points may be deleted. Following the specific ambient convention of HypRAG \cite[Sec.~4.3 and App.~A.5]{hyp}, define
+\[
+ (A_p,B_p)=\sum_i w_i t_i^{p+1}x_i,\qquad
+ m_p=\frac{(A_p,B_p)}{\sqrt{A_p^2-\norm{B_p}^2}} .
+\]
+The optional normalization of weights cancels. We call $p=0$ Ein and $p=1$ OEM here. Terminology for Einstein and Lorentz centroids varies across papers. The normalized ambient mean with unmodified weights has $p=-1$ in this notation.
+
+The projected time is no greater than the corresponding weighted average of the input times. Indeed, for weights $\alpha_i$ summing to one, the squared timelike norm of the average is $\sum_{ij}\alpha_i\alpha_j\cosh d(x_i,x_j)\ge1$, strictly greater unless the points coincide. Separately, the average of $t_i$ under weights proportional to $w_it_i^{p+1}$ is nondecreasing in $p$ by positivity of its covariance with $\log t_i$. These facts establish contraction for a fixed average and monotonicity before projection. They do not compare two projected averages.
+
+\begin{theorem}[Projected monotonicity test]\label{thm:test}
+Write $k_i=z_i/t_i$, $\pi_i=w_it_i^{p+2}/A_p$, and $\mu=\sum_i\pi_i k_i$. Then
+\[
+ t(m_p)=(1-\norm\mu^2)^{-1/2},\qquad
+ \frac{d}{dp}t(m_p)=
+ \frac{\Cov_\pi(\mu^\top k_i,\log t_i)}{(1-\norm\mu^2)^{3/2}}.
+\]
+In particular, common-ray inputs give monotonicity. In general the covariance is a necessary and sufficient sign test at each exponent.
+\end{theorem}
+\begin{proof}
+Each $k_i$ is inside the unit ball, and $\mu=B_p/A_p$. Differentiate the normalized weights to obtain $\pi_i'=\pi_i(\log t_i-\sum_j\pi_j\log t_j)$. The chain rule gives the formula. On a common ray $k_i=\sqrt{1-t_i^{-2}}\,u$, so $\mu^\top k_i$ and $\log t_i$ are ordered together. The covariance is half the expectation of the product of their differences on two independent draws, hence nonnegative.
+\end{proof}
+
+\begin{example}[Four equally weighted tokens]\label{ex:four}
+Take three copies of $(5/4,3/4)$ and one of $(5/3,-4/3)$ in a geodesic line. Both have squared timelike norm one. Direct substitution yields
+\[
+ \mu_0=\frac{3(5/4)(3/4)-(5/3)(4/3)}{3(5/4)^2+(5/3)^2}=\frac{17}{215},
+ \qquad \mu_1=-\frac{13}{725}.
+\]
+Thus $t(m_1)<t(m_0)$. The strict inequality persists under sufficiently small perturbations in higher dimension. With respective total weights $256$ and $81$, the second spatial sum vanishes exactly.
+\end{example}
+This refutes the unrestricted comparison in Theorem 4.7 of arXiv:2602.07739v2 under its displayed formula. The denominator argument in Appendix A.5 infers a decreasing weighted sum of pairwise hyperbolic cosines from concentration toward larger times. Increasing the mass on an initially rare, distant direction can increase that sum. Separately, opposite equal-radius inputs return the origin for every exponent, failing an absolute mean-depth guarantee even when the relative comparison is an equality. These observations do not challenge the reported performance of trained encoders.
+
+\section{A regularized pooling construction}
+\subsection{A geometric objective with a closed form}
+Let $\alpha_i$ sum to one and be nonnegative. Write $A=\sum\alpha_i t_i$, $B=\sum\alpha_i z_i$, $b=\norm B$, and $\bar r=\sum\alpha_i r_i$. The intrinsic Fr\'echet mean minimizes $\sum\alpha_i d(y,x_i)^2$, with a unique solution on this Hadamard manifold. Its first-order condition $\sum\alpha_i\log_y(x_i)=0$ generally requires iteration. We instead start with the familiar cosh loss, affine in Lorentz coordinates for fixed $y$ \cite{law}. To control contraction we add a radial term whose strength vanishes under complete directional cancellation. For fixed $\beta\ge0$ set
+\begin{equation}\label{eq:objective}
+ F(y)=\sum_i\alpha_i\cosh d(y,x_i)+\beta b\,\cosh(d(o,y)-\bar r).
+\end{equation}
+The choice of $o$ is part of the model. An isometry moving $o$ need not preserve the solution if the reference is held fixed.
+
+\begin{proposition}[Anchored centroid]\label{prop:anchor}
+If $b=0$ the unique minimizer is $o$. Otherwise its direction is $B/b$ and its radius is
+\begin{equation}\label{eq:anchor}
+ r_*=\artanh\frac{b+\beta b\sinh\bar r}{A+\beta b\cosh\bar r}.
+\end{equation}
+The radius lies between $r_0=\artanh(b/A)$ and $\bar r$ and tends monotonically to $\bar r$ as $\beta\to\infty$ when $b>0$.
+\end{proposition}
+\begin{proof}
+At positive radius $s$ the only angular term is $-\sinh s\,u^\top B$. Aligning the direction minimizes it. Since $A>b$, the remaining function is
+\[
+ \sqrt{A^2-b^2}\cosh(s-r_0)+\beta b\cosh(s-\bar r).
+\]
+It is strictly convex on $s\ge0$. Its derivative has opposite weak signs at the two centers, and solving for its unique zero gives \eqref{eq:anchor}. The hyperbolic tangent is a convex combination of $\tanh r_0$ and $\tanh\bar r$ with weights $A$ and $\beta b\cosh\bar r$. If $b=0$ the loss is $A\cosh s$.
+\end{proof}
+This is a regularization toward an empirical moment. Depending on dispersion it can move inward. It is permutation invariant, rotation equivariant and idempotent on singletons. For bounded token radii and fixed finite $\beta$, \eqref{eq:anchor} gives $r_*=O(b)$ near zero, so the output is continuous there. No rotation-equivariant permutation-invariant point pool can keep the radius strictly positive on an antipodal pair in all dimensions. The input is invariant under the orthogonal negation of spatial coordinates, whose only fixed point is $o$.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.95\linewidth]{../figures/geometry.pdf}
+\caption{Left, the signed Klein coordinate in Example~\ref{ex:four} crosses zero as the exponent increases. Right, the intrinsic radius for two equally weighted unit-radius tokens separated by angle $\theta$. The regularized solution stays continuous at cancellation.}
+\end{figure}
+
+
+\subsection{Token maps and controlled comparisons}
+Let $h_i\in\RR^{384}$ be the last hidden state of a nonpadding token. For each seed form a square standard Gaussian matrix, compute its QR decomposition and adjust column signs to make the diagonal of $R$ positive. With $Q_D$ the first $D$ columns, set
+\[
+ v_i=\frac{s}{7}\sqrt{384/D}\, Q_D^\top h_i,\qquad
+ X(v)=(\cosh\norm v,\sinh\norm v\, v/\norm v),
+\]
+with the continuous extension at zero. Projection preserves squared norm in expectation before the scale multiplier. The base $s=1$ puts a typical token near unit radius (the median norm in the gloss sample was about 6.72). We check $s=1/2,2$ separately. At full width, rotating $h$ has no theoretical effect on the single-factor methods. A rotation still changes the two-factor split.
+
+\paragraph{Primary construction (Routed).}
+For each token use $X(\sqrt2\,v_{i,1:D/2})$ and $X(\sqrt2\,v_{i,D/2+1:D})$. The multiplier equalizes expected squared input radius per factor with that of a single space. It does not equalize total squared radius. Pool by \eqref{eq:anchor} with $\beta=8$ in both factors, a fixed choice favoring moment retention. Use uniform weights for one and normalized
+$1+\log((N+1)/(\mathrm{df}_i+1))$ for the other, where $\mathrm{df}_i$ counts titles containing the token ID. This separates general contextual evidence from a view emphasizing uncommon tokens. Both query and document follow exactly this map. We hypothesize that the second view can preserve evidence for specific terminology. A random basis does not identify a semantic decomposition. The hypothesis can fail if the radii are redundant or dominated by length.
+
+Write $u,y$ for the two pooled points. Return the nearest documents in
+$\sqrt{d(u_q,u_d)^2+d(y_q,y_d)^2}$. Minimizing the sum of the two objectives separates exactly. There is no supervised optimization. The only fitted information in this primary construction is the unlabeled document-frequency table.
+
+\paragraph{Controls.}
+L2 and Cos use the plain mean of $v_i$, with cosine implemented by a normalized dot product. Hmean applies $X$ to that mean. Ein and OEM use $X(v_i)$ and the time powers in Section~3. Centroid and Anchor use \eqref{eq:anchor} with $\beta=0,8$ respectively. IDFcos and IDFanchor change the corresponding weights to the same frequency rule as the second factor. Twin uses two uniform views. Routed0 removes both penalties. These controls separate the effect of weights from the choice of metric.
+
+For a stricter test keep $w=(\log_o u,\log_o y)$ fixed. FlatMatch uses $\|w_q-w_d\|$, SingleMatch uses $d(X(w_q),X(w_d))$ and AngleMatch uses cosine on $w$. All four have identical tangent information and total radius before scoring. Shell keeps the two directions but replaces each nonzero radius by one. Its factor scores are nonlinear transforms of cosine. Their sum can reorder candidates even though either term alone preserves angular order.
+
+\paragraph{Why shrinkage can help.}
+For two nonzero points of radii $r,s$ the Lipschitz bound
+\[
+ \left|d(x,y)-d(X(u_x),X(u_y))\right|\le |r-1|+|s-1|
+\]
+follows by moving each point on its ray. For the product substitute Euclidean norms of the two radial displacement vectors. Therefore a shell ranking is certified unchanged for a pair of candidates when its distance margin exceeds the sum of the two such bounds. Conversely, small margins can be changed by length-dependent radii without any improvement in angular semantics.
+
+\paragraph{Cost and capacity.}
+With $T$ tokens, dense projection costs $O(384DT)$, pooling $O(TD)$, and an exhaustive scan $O(ND)$ plus sorting $O(N\log N)$ in our implementation. QR is a once-per-seed preprocessing cost. Document storage uses $4ND$ bytes in all methods. In hyperbolic space only the spatial part is stored, recovering the time coordinate by $\sqrt{1+\norm z^2}$ during scoring. The fixed projection in float64 occupies $8\cdot384D$ bytes when stored as its active columns, and a float64 IDF table costs $8\cdot30522$ bytes if used. These figures exclude model weights, temporary token caches, identifiers and score buffers. Cos and Shell restrict directions to submanifolds of dimensions $D-1$ and $D-2$, respectively. Their coordinate budgets match, but their effective degrees of freedom differ. Matching $D$ exactly as a manifold dimension and matching the usual unconstrained Cartesian storage convention for normalized vectors are distinct requirements. Each method gets the same data, no gradient updates and a full scan. We measure differences in arithmetic cost rather than assigning equal wall time.
+
+\section{Geometry diagnostics and calibration}
+\subsection{Sampling and measurements}
+We compare the following independently of test relevance. The 1,023-node complete binary tree has unit edges. The second example is the $\ell_2$ product of two 31-node trees. From WordNet 3.0 we take 1,024 noun synsets by randomly expanding a frontier from \emph{entity} (seed 47), retaining ordinary hypernym edges in the induced graph. We measure undirected shortest paths and separately embed a first lemma plus a truncated gloss. This connected sample is biased by branching order. For each collection we sample 1,024 titles without replacement (seed 102). We compare chord distances of unit dense means to those of unit TF--IDF vectors fitted on all titles. A normalized isotropic Gaussian sample in 384 coordinates controls for concentration. Text Has Curvature \cite{texture} uses contextual predictions and a two-sided transport statistic. Our distances and graphs measure a different object. Even lexical features depend on tokenization.
+
+Rescale each distance matrix to unit median off-diagonal distance. Report the 95th percentile and maximum of $\delta_4$ over 30,000 sampled distinct-index quartets. This maximum is a lower bound on the finite metric's supremum. A small value can result from distance concentration. We therefore include the coefficient of variation (CV) and a second obstruction inspired by hyperbolic strain \cite{hydra}.
+
+\begin{proposition}[Relaxed strain certificate]
+For a fixed scale $a>0$ let $C_{ij}=\cosh(aD_{ij})$ with eigenvalues $\lambda_1\ge\cdots\ge\lambda_n$. The relative Frobenius error of approximating $C$ by a unit-curvature hyperbolic cosh matrix, in any dimension, is at least
+\[
+ S_a=\frac{(\sum_{i=2}^n\max(0,\lambda_i)^2)^{1/2}}{\norm C_F}.
+\]
+\end{proposition}
+\begin{proof}
+Every feasible matrix has form $tt^\top-ZZ^\top$ and has at most one positive eigenvalue. Apply the Hoffman--Wielandt inequality to the ordered spectra, discarding all other constraints.
+\end{proof}
+We use a common size of 256 sampled points and $a=0.5,1,2$. A zero lower bound is inconclusive. This is a certificate for transformed entries at a chosen scale, without a corresponding claim for rank loss.
+
+For each $k=5,10$ use a uniform transition on the directed $k$ nearest neighbors, without laziness, and the unweighted shortest-path distance on the undirected union graph. Compute Ollivier curvature $1-W_1(P_i,P_j)$ for each directed neighbor edge by an exact assignment of two sets of $k$ atoms \cite{orc}. Ties follow a seeded permutation. Adjacent neighborhoods are in the same component. Report edge quantiles. For continuous representations, a local dimension proxy at $k=10,20$ is $(k-2)/\sum_{j<k}\log(R_k/R_j)$ with ordered neighbor distances $R_j$ \cite{id}. We skip duplicate centers with $R_1\le10^{-7}$ and floor the denominator at $10^{-10}$. Finite samples, nonuniform density, discrete word overlap and duplicate titles limit this approximation. Neither estimate measures the sectional curvature of language.
+
+
+\begin{table}[ht]
+\centering\small
+\caption{Geometry diagnostics. $S_1$ is multiplied by $10^3$. OR is mean Ollivier curvature at $k=5$. The last column gives the median local dimension proxy at $k=10$.}
+\begin{tabular}{lrrrrrr}
+\toprule
+Sample & CV & $\delta_{.95}$ & max $\delta_4$ & $10^3 S_1$ & OR & ID\\
+\midrule
+Binary tree & .233 & .000 & .000 & 4.17 & .347 & ---\\
+Two trees & .295 & .191 & .392 & 12.36 & $-.074$ & ---\\
+WordNet graph & .319 & .143 & .286 & 4.99 & .538 & ---\\
+WordNet gloss & .065 & .057 & .125 & .32 & $-.307$ & 14.5\\
+Isotropic & .026 & .037 & .086 & .12 & $-1.136$ & 92.4\\
+SciFact lexical & .012 & .009 & .050 & .00 & $-.750$ & 41.1\\
+SciFact dense & .065 & .059 & .133 & .38 & $-.416$ & 17.6\\
+NFCorpus lexical & .016 & .012 & .060 & .00 & $-.697$ & 34.3\\
+NFCorpus dense & .071 & .064 & .144 & .40 & $-.346$ & 14.7\\
+\bottomrule
+\end{tabular}\label{tab:geometry}
+\end{table}
+
+\subsection{What the diagnostics establish}
+The paired WordNet sample has maximum root depth seven. Spearman correlation of taxonomic distance and dense chord distance is $0.380$ across unordered pairs, while root depth and unnormalized mean norm have correlation $0.122$. Treating norm as a calibrated depth would be a strong additional assumption. The graph and gloss curvature means even have different signs. These comparisons complement local geometry and hierarchy studies \cite{lee,chourasia}.
+
+On both dense title samples the edge curvature 10th and 90th percentiles are $-1.2$ and $0.6$ at $k=5$. Local dimension spans $8.5$--$35.8$ on SciFact and $6.3$--$31.9$ on NFCorpus at the same percentiles for $k=10$. Increasing the dimension neighborhood to 20 changes the medians to 20.1 and 16.8. The two-tree mean curvature changes sign from $-0.074$ to $0.093$ when the graph degree changes from five to ten. A $k$-nearest-neighbor graph built on tree distances is itself different from the original tree. In particular its positive curvature does not contradict the tree identity for $\delta_4$.
+
+The smallest sampled quartet gaps occur for lexical titles. Their near-constant pair distances make small gaps unsurprising. Even the isotropic control has strong negative graph curvature. A nonzero $S_1$ excludes exact matching at that scale to numerical precision, but is tiny for the dense collections. These results supply no reliable estimate of a preferred rank for language.
+
+\subsection{Synthetic intervention on factor alignment}
+For a heap-indexed binary tree starting at one, set $\ell=\lfloor\log_2 i\rfloor$, $\theta=2\pi((i+1/2)2^{-\ell}-1)$ and use the two-dimensional tangent vector of radius $a\ell$ at angle $\theta$. Concatenate two such vectors for the product. Compare the Euclidean norm in four dimensions, one four-dimensional exponential chart, two aligned hyperbolic planes, and two planes after a fixed orthogonal mixing of the four coordinates. These are explicit charts, without stress training. For all unordered pairs fit only a single evaluation scale $c$ by minimizing $\|c\,d-D\|_2/\|D\|_2$. For a vertex of degree $k$ score the fraction of its $k$ true unit-distance neighbors recovered in the first $k$ positions, excluding itself.
+
+\begin{table}[ht]
+\centering\small
+\caption{Two trees, 961 vertices. Each entry is relative stress / mean neighbor recall. The Euclidean value is invariant to a common scale.}
+\begin{tabular}{lrrr}
+\toprule
+Chart & $a=0.5$ & $a=1$ & $a=2$\\\midrule
+Euclidean & .185 / .998 & .185 / .998 & .185 / .998\\
+Single hyperbolic & .156 / .717 & .183 / .233 & .210 / .021\\
+Aligned product & .152 / .998 & .145 / .668 & .173 / .290\\
+Mixed product & .165 / .860 & .170 / .455 & .195 / .135\\
+\bottomrule
+\end{tabular}
+\end{table}
+The aligned product has the lowest stress among these charts at every tested scale. At $a=1$ it misses about one third of direct neighbors. Angular expansion makes true edges expensive as depth grows. On the 127-node single-tree control with a zero second vector, aligned product and single space give the same distance by construction. At $a=0.5$ both recover all neighbors. The product helps when coordinates are aligned with two genuine axes, but global fit and neighborhood retrieval are distinct objectives.
+
+\section{Frozen retrieval experiments}
+\subsection{Protocol}
+We use the BEIR test qrels \cite{beir} for 300 SciFact queries against all 5,183 titles and 323 NFCorpus queries against all 3,633 titles. We deliberately restrict document input to the title for computational feasibility. Relevance is still document-level. Titles alone can lack the evidence supporting a judgment. These scores should not be compared to leaderboard scores from full documents. No training or development qrels are read. We cannot exclude overlap with the encoder's original pretraining.
+
+The frozen all-MiniLM-L6-v2 ONNX graph produces FP32 token states, with a 256-token cap, special tokens retained and padding removed. The unweighted cosine baseline at full width is normalized mean pooling up to orthogonal rotation and roundoff. We compute poolers in float64 and store and score FP32 vectors, clamping the argument of inverse hyperbolic cosine below at one. Dimensions are 64, 128 and 384. The same rotations (seeds 17, 29 and 43) apply to all models. The main grid uses 16 methods, plus two scale checks on seed 17 at 384 dimensions. All primary methods use zero trainable parameters. IDF variants have extra access to an unlabeled corpus statistic, also available to IDFcos.
+
+We sort every candidate with ties broken by corpus order. nDCG uses raw graded relevance divided by $\log_2(j+1)$ at one-based ranks $j\le10$, normalized by the ideal ranking. Recall is the fraction of all positive judgments retrieved. MRR uses the first positive anywhere in the sorted list. Unjudged documents receive zero gain. We report query means averaged across seeds. Hubness is population skewness of the number of top-ten appearances per document, including zeros. It measures concentration of retrieval exposure and may reflect true popularity.
+
+We first average paired per-query differences over the three rotations, then resample queries with replacement 10,000 times (seed 845). Intervals are percentile 95\% intervals, conditional on this corpus, encoder and these rotations. They are descriptive, with no adjustment for multiple comparisons or dependence between similar queries.
+
+\begin{table}[ht]
+\centering\small
+\caption{Main results at 384 coordinates. N is nDCG@10, R is Recall@10, R100 is Recall@100, M is MRR and H is hubness.}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+&\multicolumn{5}{c}{SciFact}&\multicolumn{5}{c}{NFCorpus}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+&N&R&R100&M&H&N&R&R100&M&H\\\midrule
+L2 & .478 & .591 & .767 & .456 & 15.7 & .279 & .130 & .251 & .486 & 9.3\\
+Cos & .564 & .690 & .866 & .539 & 2.1 & .288 & .136 & .291 & .493 & 5.8\\
+Hmean & .456 & .571 & .743 & .433 & 19.8 & .260 & .117 & .231 & .471 & 14.3\\
+Ein & .501 & .618 & .778 & .477 & 8.4 & .277 & .128 & .247 & .480 & 13.4\\
+OEM & .493 & .594 & .771 & .476 & 5.2 & .280 & .134 & .245 & .482 & 11.2\\
+Centroid & .494 & .612 & .778 & .470 & 13.3 & .275 & .125 & .245 & .484 & 13.0\\
+Anchor & .458 & .586 & .762 & .433 & 30.4 & .242 & .110 & .223 & .450 & 16.7\\
+IDFcos & .562 & .679 & .861 & .540 & 2.1 & .295 & .142 & .287 & .503 & 1.9\\
+IDFanchor & .433 & .547 & .733 & .413 & 29.2 & .244 & .110 & .205 & .443 & 16.1\\
+Twin & .459 & .588 & .762 & .433 & 30.3 & .242 & .110 & .223 & .450 & 16.8\\
+Routed & .451 & .567 & .755 & .430 & 29.8 & .249 & .117 & .214 & .452 & 16.4\\
+Routed0 & .497 & .614 & .756 & .473 & 14.5 & .282 & .127 & .245 & .490 & 12.8\\
+FlatMatch & .505 & .622 & .794 & .483 & 24.4 & .282 & .132 & .251 & .492 & 9.9\\
+SingleMatch & .393 & .513 & .699 & .372 & 30.3 & .207 & .093 & .190 & .407 & 19.2\\
+AngleMatch & .565 & .695 & .858 & .538 & 2.0 & .297 & .141 & .289 & .503 & 2.4\\
+Shell & .565 & .695 & .859 & .539 & 2.0 & .296 & .140 & .291 & .505 & 2.5\\
+\bottomrule
+\end{tabular}\label{tab:main}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.99\linewidth]{../figures/retrieval.pdf}
+\caption{Top, dimension dependence. Bottom, paired nDCG@10 differences with 95\% query bootstrap intervals. Positive means the proposed variable-radius product does better. Each panel has its own axis scale.}
+\label{fig:results}
+\end{figure}
+
+\subsection{Metric and pooling ablations}
+Holding the pooled tangent vectors fixed, Routed outperforms SingleMatch by $0.05794$ on SciFact and $0.04220$ on NFCorpus. However, its deficits to FlatMatch are $0.05352$ and $0.03337$, and its deficits to plain Cos are $0.11309$ and $0.03955$. The latter differences have intervals $[-0.14345,-0.08413]$ and $[-0.05238,-0.02709]$. Preserving more radius can hurt. Anchor loses to Centroid by $0.03665$ and $0.03319$. Removing the product penalty improves the score on both datasets. The largest top-ten count on SciFact averages 197.7 out of 300 queries for Routed, versus nine for Cos. This concentration illustrates why inspecting only the median radius could be misleading.
+
+At full width, seed 17, OEM reduces the intrinsic radius relative to Ein by more than $10^{-6}$ on 26 of 5,183 SciFact titles and 48 of 3,633 NFCorpus titles. There are six decreases among the queries in each collection. The median title changes are nevertheless positive, $0.0239$ and $0.0271$. Typical outward movement coexists with failures of universal monotonicity. These frequencies apply to this frozen map only.
+
+Varying $s$ from $0.5$ to $1$ to $2$ gives Routed scores of $.480,.450,.330$ on SciFact and $.273,.249,.165$ on NFCorpus at seed 17. Shell stays within $.561$--$.568$ and $.295$--$.297$. The angular penalty in \eqref{eq:law} amplifies radial heterogeneity with scale. A representation calibrated for normalized dot products need not support such amplification.
+
+\subsection{Exploratory second round}
+After seeing length correlations on SciFact we tested a specific nuisance explanation. At seed 17 the two document radii have Spearman correlations $0.902$ and $0.913$ with each other on the two collections. Their correlations with token count are $(-0.723,-0.732)$ and $(-0.761,-0.753)$. For each factor separately, fit $\log r_j=c_j+b_j\log T+e_j$ by least squares on titles and apply the same four fitted scalars to queries. For positive radii we compare the raw value, $\exp(e_j)$, $r_j^{1/4}$, $\exp(e_j/4)$ and the constant one. All directions are held fixed. All input radii were positive. The extra four nuisance parameters are used only by the two residualized variants. This follow-up is exploratory and has no independent validation split.
+
+\begin{table}[ht]
+\centering\small
+\caption{Second round, 384 dimensions. Left to right, observed radii, removing length, shrinking log radii, both operations, and discarding radius variation.}
+\begin{tabular}{lrrrrr}
+\toprule
+nDCG@10 & Raw & Length & Shrink & Both & Unit\\\midrule
+SciFact & .45134 & .49955 & .56050 & .56335 & .56525\\
+NFCorpus & .24887 & .24304 & .29384 & .28730 & .29602\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Residual rank correlations between factors remain $0.764$ and $0.785$ on average. Length alone cannot explain the result. Shrinking both radii nearly recovers the shell performance. Shell improves over Cos by $0.00083$ on SciFact (interval $[-0.00760,0.00888]$) and $0.00760$ on NFCorpus ($[0.00204,0.01338]$). That comparison changes weighting, pooling and scoring together.
+
+\subsection{A matched angular explanation}
+For a sharper control, BlockCos averages the cosines of the two \emph{same} pooled directions as Shell. At full width the Shell advantage is $0.000032$ on SciFact and $0.000058$ on NFCorpus. The respective intervals are $[-0.000296,0.000434]$ and $[0.0000015,0.000124]$. Only 9 of 300 and 19 of 323 queries change their seed-averaged nDCG by more than $10^{-7}$. Any practical advantage of the nonlinear scoring step is small in these tests.
+
+\begin{proposition}[A second-order discrepancy]
+Let $a,b$ be the two values of $1-\cos\theta$ for a pair of items on equal-radius shells of radius $R>0$. Set $C=\sinh^2 R$, $h(t)=\arcosh^2(1+Ct)$. Then the squared product distance is $h(a)+h(b)$ and
+\[
+ 0\le 2h((a+b)/2)-h(a)-h(b)\le C^2(a-b)^2/6.
+\]
+\end{proposition}
+\begin{proof}
+Equation~\eqref{eq:law} gives the distance. For $z=\arcosh(1+Ct)>0$,
+\[
+ -h''(t)=2C^2\frac{z\cosh z-\sinh z}{\sinh^3 z}.
+\]
+The numerator of the fraction is nonnegative by differentiation from zero. It is bounded by $\sinh^3 z/3$ since the derivative of this upper bound is $\sinh^2 z\cosh z\ge z\sinh z$. The limiting second derivative at zero follows by Taylor expansion. Apply the second derivative bound to the two Taylor remainders at the midpoint.
+\end{proof}
+The first term $2h((a+b)/2)$ has exactly the ordering of the BlockCos dissimilarity because $h$ is increasing. The correction discounts unequal angular errors. At equal mean error it favors a strong match in one view over a balanced match. The estimate controls the score, without promising rank stability at vanishing margins.
+
+\subsection{Resources and reproducibility}
+The 384-coordinate FP32 vectors occupy 7,961,088 bytes for SciFact and 5,580,288 for NFCorpus. In a second replay we reconstructed all 16 principal methods from cached token states at seed 17 and verified their four relevance metrics. For a balanced timing check we interleaved methods in random order on the same 150 queries after ten warm-ups. Median scan plus stable sort times in milliseconds (SciFact / NFCorpus) were $1.35/0.93$ for Cos, $1.48/1.05$ for OEM, $3.89/2.36$ for Routed, $3.79/2.41$ for Shell and $1.34/0.84$ for BlockCos. This was a shared virtual CPU reporting AMD EPYC 9V74 with one BLAS thread. Timings exclude encoding, projection and pooling. The per-configuration sequential measurements in the raw files show considerable machine variability. They are unsuitable as precise speed ratios. Neither approximate search nor caching extra per-document time coordinates was used.
+
+\section{Discussion}
+The evidence supports a restricted conclusion. Factorization can improve distance fidelity when independent factors are known. With this frozen encoder a product scored better than a single hyperbolic space using the same tangent data, but ordinary angular retrieval was much stronger. The best shell results are almost reproducible by a single dot product on concatenated normalized blocks. We would start a deployment study with the inexpensive angular controls.
+
+\paragraph{Open hypothesis.}
+Supervised semantic axes may help on tasks that explicitly score both axes of specificity. One test would cross independently annotated taxonomies, hold out entire branch combinations, verify monotone conditional depth within each factor after controlling length and frequency, and compare against a matched two-view cosine model. Evidence would require improvements in conditional retrieval as well as aggregate scores. The current title collections do not supply these annotations. Random coordinate splitting does not settle the case for a learned product, a higher-rank irreducible space, or a model trained with an entailment objective.
+
+\paragraph{Limitations and provenance.}
+The experiment covers two English scientific or health collections, one encoder and one title-only view. Special tokens, truncation, distribution shift, dataset-specific pooling, repeated inspection of test scores and the absence of a separately trained comparator all limit generalization. No result assesses generation. The repository owner's research question motivated this study. AI assisted with literature review, mathematical derivations, implementation, experiments and writing. This is an independent technical report.
+
+\begin{thebibliography}{99}\small
+\bibitem{hyp} H. Madhu et al. HypRAG: Hyperbolic dense retrieval for retrieval augmented generation. ICML, 2026. \href{https://arxiv.org/abs/2602.07739v2}{arXiv:2602.07739v2}.
+\bibitem{gu} A. Gu, F. Sala, B. Gunel and C. R\'e. Learning mixed-curvature representations in product spaces. ICLR, 2019.
+\bibitem{texture} K. Grover et al. Text has curvature. ICML, 2026.
+\bibitem{lopez} F. L\'opez et al. Symmetric spaces for graph embeddings: a Finsler-Riemannian approach. ICML, 2021.
+\bibitem{spd} F. L\'opez et al. Vector-valued distance and gyrocalculus on the space of symmetric positive definite matrices. NeurIPS, 2021.
+\bibitem{nica} B. Nica and J. \v Spakula. Strong hyperbolicity. Groups Geom. Dyn. 10 (2016), 951--964.
+\bibitem{law} M. T. Law et al. Lorentzian distance learning for hyperbolic representations. ICML, 2019.
+\bibitem{hydra} M. Keller-Ressel and S. Nargang. Hydra: a method for strain-minimizing hyperbolic embedding of network- and distance-based data. arXiv:1903.08977.
+\bibitem{orc} Y. Ollivier. Ricci curvature of Markov chains on metric spaces. J. Funct. Anal. 256 (2009), 810--864.
+\bibitem{id} E. Levina and P. Bickel. Maximum likelihood estimation of intrinsic dimension. NeurIPS, 2004.
+\bibitem{wmd} M. Kusner et al. From word embeddings to document distances. ICML, 2015.
+\bibitem{gauss} C. Sun et al. Gaussian word embedding with a Wasserstein distance loss. arXiv:1808.07016.
+\bibitem{lee} A. Lee et al. Shared global and local geometry of language model embeddings. arXiv:2503.21073.
+\bibitem{chourasia} P. Chourasia et al. Uncovering hierarchical structure in LLM embeddings using geometric and topological measures. arXiv:2512.20926.
+\bibitem{beir} N. Thakur et al. BEIR: a heterogenous benchmark for zero-shot evaluation of information retrieval models. NeurIPS Datasets and Benchmarks, 2021.
+\end{thebibliography}
+\end{document}
