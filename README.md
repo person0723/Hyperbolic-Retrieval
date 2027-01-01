@@ -9,6 +9,10 @@ How much geometry must a compressed embedding retain to retrieve the right docum
 | **3. Low-rank approximation** — How much does the unit diagonal constraint cost in a Lorentz Gram matrix? | [Lorentz low rank](Lorentz-Low-Rank/README.md) · [Paper PDF](Lorentz-Low-Rank/paper/main.pdf) | [Metrics](Lorentz-Low-Rank/results/metrics.csv) · [Query study](Lorentz-Low-Rank/paper/query.pdf) |
 | **4. Retrieval geometry** — Do separate radial coordinates help text retrieval? | [Beyond Hyperbolic RAG](Beyond-Hyperbolic-RAG/README.md) · [Paper PDF](Beyond-Hyperbolic-RAG/paper/main.pdf) | [Results](Beyond-Hyperbolic-RAG/results/summary.csv) · [Semantic axes study](Beyond-Hyperbolic-RAG/paper/axes.pdf) · [Data sources](Beyond-Hyperbolic-RAG/REFERENCES.md) |
 
+## Shared 16-dimensional retrieval
+
+The [shared-space experiment](studies/shared16/README.md) compares two query maps on the same compressed document collection. On RAGBench with Potion, changing only the query map raised top-10 overlap from 47.21% to 53.02% while labeled Recall@10 fell from 49.18% to 44.31%. Both use the same document embedding, with 5.80% mean absolute relative distance error on sampled document pairs. See the [derivations](studies/shared16/THEORY.md) and [paired results](studies/shared16/results/dual_summary.csv).
+
 ## Reading the results
 
 Start with [symmetric projection](hyperbolic-ahp/symmetric-rap/README.md) for a common map, or [asymmetric retrieval](hyperbolic-ahp/README.md) for a fixed corpus and incoming queries. The [low-rank study](Lorentz-Low-Rank/) works directly with pairwise geometry. The [text retrieval study](Beyond-Hyperbolic-RAG/) examines how pooling and the choice of space affect relevance.
