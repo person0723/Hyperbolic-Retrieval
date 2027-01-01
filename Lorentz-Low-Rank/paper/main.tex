@@ -1,0 +1,685 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Low-rank Lorentz Gram approximation},pdfsubject={Hyperbolic dimension reduction and retrieval}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ac}{\operatorname{arcosh}}
+\newcommand{\as}{\operatorname{arsinh}}
+\newcommand{\F}{_{\mathrm F}}
+\newcommand{\p}{^{\mathsf T}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{\bfseries Low-rank Lorentz Gram approximation\\[3pt]
+\large Spectral bounds, radial constraints and out-of-sample retrieval}
+\author{}
+\date{Research note \quad 1 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+The unit diagonal of a hyperbolic Gram matrix forces an additional
+error beyond the discarded squared spectral tail. We derive bounds
+for free and prescribed radii, exhibit a family attaining both, and
+solve a soft interpolation in a canonical frame. A diagonal dual
+bounds the global optimum even when primal fitting stops early.
+Across 42 small trials the largest observed ratio of fitted weighted
+strain to this lower bound was below 1.010. We give a radius-independent
+finite-set argument for normalized Gaussian projection, the exact
+rowwise cost of losing neighbours and a constrained query insertion
+procedure independent of database size after preprocessing.
+Improving training neighbourhoods often transfers poorly to queries.
+\end{abstract}
+
+\section{Introduction}
+Given $n$ points in $\HH^d$ we seek a configuration in $\HH^k$,
+$1\le k<d$, preserving pairwise geometry. One may refit all vectors,
+require the same map on every vector, or freeze documents and insert
+queries. These are different tasks. A training configuration alone
+specifies no prediction rule.
+
+This project starts from the proposer's idea of compressing $XJX\p$
+directly. The main calculation splits discarded negative spectral mass
+across $k+1$ eigenvalues when radii are free and across $k$ when they
+are fixed. A separate question is whether closing this gap helps
+retrieval. Our experiments motivate solving a second optimization for
+queries. The note and software were developed with AI assistance.
+We make no priority claim.
+
+\section{Related work}
+Hydra \cite{hydra} solves an indefinite strain relaxation before
+geometric projection. Its landmark variant \cite{land} also solves a
+cross-block least-squares problem before adjusting coordinates. We
+impose the unit constraint during the query solve. Sala et al.\
+\cite{sala} study hyperbolic MDS and representation tradeoffs.
+Tabaghi and Dokmani\'c \cite{hdm} give semidefinite Gram conditions,
+ordinal constraints and relaxations for missing or noisy data.
+Putinar and Vishwakarma \cite{complete} study completion and anchoring.
+Here the full source factor is known.
+
+Jawanpuria et al.\ \cite{low} minimize pointwise losses against lifts
+from a lower-dimensional subspace. Space-form PCA \cite{sf} diagonalizes
+a second moment for a transformed point-to-subspace loss involving
+$\sinh^2$ of the normal distance. HoroPCA \cite{horo} selects ideal
+directions using projected variance. The hard-radius subproblem here
+is a rank-constrained correlation problem. Sphere parametrization, PCA
+rescaling and diagonal multipliers have direct antecedents \cite{corr}.
+General weighted fitting is difficult \cite{weight}, which proves
+no hardness result for our restricted family.
+
+RAP \cite{rap} preserves a designated radius and normalizes projected
+directions. Its Theorem 17 uses additive angular error, a radius bound
+and separation. We analyze the same map using chords. Radius-independent
+hyperbolic dimension reduction already exists via the half-space
+construction \cite{bm,deng}. Ordinal embedding predates this work
+\cite{ordinal}. We study a deterministic bound for a fixed row.
+Query insertion specializes generalized trust-region arguments \cite{gtrs}.
+
+\section{Mathematical preliminaries}
+Use dimensionless points $x=(t,v)$, $t>0$, $x\p J_dx=1$ with
+$J_d=\diag(1,-I_d)$. For curvature $-c<0$ use $D=\sqrt c\,d_{\rm physical}$
+and $r=\sqrt c\,r_{\rm physical}$. Then $t=\cosh r$,
+$v=\sinh r\,u$ and $G=XJ_dX\p$ has entries $\cosh D_{ij}$.
+Our sign is opposite to \cite{hdm}.
+
+\begin{proposition}[Realizability]
+A nonempty real symmetric matrix $H$ is realizable in $\HH^k$ precisely
+when its diagonal is one, its entries are at least one, and it has
+one positive and at most $k$ negative eigenvalues. Minimum dimension
+equals the negative index. Realizations in the same dimension differ
+by a time-orientation preserving Lorentz isometry.
+\end{proposition}
+\begin{proof}
+Necessity follows by inertia and reversed Cauchy. Conversely factor
+spectrally as $aa\p-ZZ\p$. Unit diagonal makes the rows timelike.
+Opposite sheets give an inner product at most $-1$, so one common
+sign choice suffices. Even one nonnegative reference row suffices.
+The span contains a timelike vector and its orthogonal complement
+within the span is negative definite. Thus the span is nondegenerate.
+Relations among rows are detected exactly by the Gram kernel and
+preserved by another realization. The correspondence defines an
+isometry of spans. Complete bases in the negative definite complements.
+\end{proof}
+A two by two matrix with unit diagonal and off-diagonal $-2$ illustrates
+the sheet obstruction. Entry one on one sheet means coincidence.
+Boosts preserve pair distances but change radii. With prescribed
+time column $t$, feasibility is exactly $tt\p-H\succeq0$ of rank at most
+$k$ and diagonal $t_i^2-1$. Factorization proves both directions
+and leaves only spatial orthogonal ambiguity.
+
+\section{Problem formulation}
+For $W=\diag(w_i)>0$ define weighted strain and relative stress
+\[
+ S_W(H)=\norm{W(G-H)W}\F^2,\qquad
+ E(H)=\sum_{i<j:D_{ij}>0}\left(\frac{\ac H_{ij}}{D_{ij}}-1\right)^2 .
+\]
+Merge duplicates with multiplicities or require them to coincide.
+For distinct inputs either full objective attains a free minimum.
+A bounded sublevel bounds all distances. Fix the first point by
+isometry to leave a compact set. Prescribed radii already give
+compactness. A positive log-radius penalty with positive target
+radii also bounds radii away from zero and infinity.
+
+\paragraph{Finite errors.}
+For $D>0$ and $h\ge1$, relative error at most $\epsilon$ is equivalent to
+\[
+ \cosh((1-\epsilon)_+D)\le h\le\cosh((1+\epsilon)D).
+\]
+This gives a convex interval test per entry, though rank remains
+nonconvex. For $0<\eta<1$ put
+$m_-=[\cosh D-\cosh((1-\eta)D)]/(\eta D)$ and
+$m_+=[\cosh((1+\eta)D)-\cosh D]/(\eta D)$.
+Convexity gives, throughout this tube of tolerance $\eta$,
+\[
+ \frac{|h-\cosh D|}{D m_+}\le
+ \left|\frac{\ac h}{D}-1\right|\le
+ \frac{|h-\cosh D|}{D m_-}.
+\]
+Both constants are attained at endpoints. The derivative weight
+follows as $\eta\to0$. Outside the tube it can overstate expansion
+arbitrarily. Near one use $\ac h=2\as\sqrt{(h-1)/2}$ with the
+nonnegative expression below for $h-1$.
+
+\paragraph{A separable surrogate.}
+Taking $w_i=1/t_i$ changes the target to
+$WGW=\mathbf1\mathbf1\p-KK\p$ where $K_i=v_i/t_i$ lies in the Klein
+ball. This damps exponential growth and retains small-factor algebra.
+Weights are computed from the source and held fixed. This objective
+depends on the anchor and is not uniformly equivalent to relative
+stress, since $D\sinh D$ vanishes at a collision.
+
+\section{Theoretical results}
+\subsection{Trace correction and diagonal multipliers}
+Let $A=WGW$ have spectrum $a>0,-b_1,\ldots,-b_m$,
+$b_1\ge\cdots\ge b_m>0$, omitting zeros. Pad magnitudes with zeros
+as needed. Write $L=\sum_{j>k}b_j$, $T=\sum_{j>k}b_j^2$.
+
+\begin{theorem}[Signed and fixed trace bounds]\label{th:trace}
+For any feasible output,
+\[
+ S_W(H)\ge T+\frac{L^2}{k+1}.
+\]
+For prescribed radii replace the $b_j$ by the eigenvalues of
+$WVV\p W$ and the denominator by $k$. These are optima of the
+corresponding trace relaxations for $k<n$. In the signed relaxation
+the retained eigenvalues are $a-L/(k+1)$ and $-(b_j+L/(k+1))$.
+\end{theorem}
+\begin{proof}
+For fixed spectra, aligning eigenvectors in sorted order minimizes
+squared Frobenius difference. Indeed squared overlaps form a doubly
+stochastic matrix and rearrangement maximizes the trace product.
+Put $a'=a-u$ and let retained negative magnitudes be $b_j+v_j$.
+The diagonal fixes the trace, hence $u+\sum v_j=L$. The loss is
+at least $T+u^2+\sum v_j^2$, minimized by equal increments.
+Positivity follows from $a=\sum b_j+\tr A$. With fixed $t$ the time
+terms cancel. Apply the same proof to the PSD spatial matrices with
+$\sum v_j=L$. When $L=0$ the source is exact in the respective model.
+\end{proof}
+Ordinary signed truncation on a realizable source has diagonal
+$w_i^2+\sum_{j>k} b_j q_{ij}^2$, where $q_j$ are omitted eigenvectors.
+Thus a nonzero tail violates at least one equality. The shifted
+relaxation still needs repair unless its diagonal matches.
+
+\begin{proposition}[Diagonal dual]
+Let $\mathcal C$ consist of symmetric matrices of positive index at
+most one and negative index at most $k$. For every real vector $v$,
+\[
+ B(v)=\operatorname{dist}_{\rm F}^2(A+\diag v,\mathcal C)-\norm v^2
+ \le\min_H S_W(H).
+\]
+$B$ is concave. For a nearest point $P$ in $\mathcal C$,
+$2\diag(A-P)$ is a supergradient, where $\diag$ here extracts entries.
+\end{proposition}
+\begin{proof}
+Expand the square to obtain the infimum over $P\in\mathcal C$ of
+$\norm{A-P}\F^2+2v\p\diag(A-P)$, affine for each $P$. Feasible
+scaled outputs cancel the second term. At a minimizer this affine
+function supports the infimum from above. Spectral alignment keeps
+the largest positive eigenvalue if present and up to $k$ most negative
+ones. The uniform shift $v_i=-L/(k+1)$ yields Theorem~\ref{th:trace}
+by direct substitution.
+\end{proof}
+For a feasible cost $U$ and positive $B$, the ratio to optimal
+squared strain is at most $U/B$ even at an unfinished dual iterate.
+We assert no zero duality gap. Any lower bound $B$ also gives a
+necessary condition on maximum relative error $\epsilon$,
+\begin{equation}\label{eq:floor}
+ 2\sum_{i<j} w_i^2w_j^2
+ [\cosh((1+\epsilon)D_{ij})-\cosh D_{ij}]^2\ge B .
+\end{equation}
+The expansion endpoint dominates contraction by convexity.
+Invert by bisection. The same obstruction holds on every subset.
+
+\subsection{An exact family and a soft path}
+Set $W=I$ and $G=aP_0-bP$, $P_0=\mathbf1\mathbf1\p/n$. Let $P$
+be a rank-$m$ orthogonal projector perpendicular to $\mathbf1$, with
+$m>k$, diagonal $m/n$, $b>0$ and $a=n+mb$. Suppose a rank-$k$
+subprojector $Q\le P$ has diagonal $k/n$. Nested complete sine/cosine
+pairs on a cyclic grid below the Nyquist frequency give examples.
+The input time is constant $\sqrt{a/n}$.
+
+\begin{theorem}[Cost of fixing the radius]
+In the spectral frame $Y=(s,Z)$ with $Z\p s=0$, minimize
+\[
+ \norm{G-H}\F^2+\gamma n\sum_i(s_i^2-a/n)^2,\qquad \gamma\ge0 .
+\]
+Put $L=(m-k)b$ and $u=L/[1+k(1+\gamma)]$. A global minimizer is
+\[
+ H_\gamma=(a-u)P_0-\left(b+\frac{L-u}{k}\right)Q .
+\]
+The hard optimum exceeds the free optimum in squared strain by
+$L^2/[k(k+1)]$.
+\end{theorem}
+\begin{proof}
+The positive eigenvalue is $\norm s^2$, so for $u=a-\norm s^2$ the
+penalty is at least $\gamma u^2$ by Cauchy. Alignment adds at least
+$(m-k)b^2+u^2+(L-u)^2/k$. Minimizing this quadratic plus the penalty
+gives the stated $u$. Flat diagonals give unit diagonal and constant
+positive time, attaining every inequality. At zero penalty every Gram
+matrix admits a spectral frame. At infinite penalty $u=0$ attains
+the hard bound even among all anchored frames. Subtract the bounds.
+\end{proof}
+The frame restriction matters at finite $\gamma$. The experimental
+log-radius penalty below addresses a different objective.
+
+\subsection{Chords and a finite-set guarantee}
+For $\ell=\norm{u_i-u_j}$ the cosine law gives
+\begin{equation}\label{eq:chord}
+ \sinh^2(D/2)=\sinh^2((r_i-r_j)/2)+
+ \tfrac14\sinh r_i\sinh r_j\,\ell^2 .
+\end{equation}
+At zero radius the direction is immaterial. For $D>0$ let $\alpha$
+be the fraction of the right hand side in the second term.
+Replacing $\ell$ by $q\ell$ gives exactly
+$D'=2\as(\sinh(D/2)\sqrt{1+\alpha(q^2-1)})$.
+Concavity of $\as$ and its value at zero put $D'/D$ between one and
+$\sqrt{1+\alpha(q^2-1)}$, in either order.
+
+\begin{theorem}[Normalized projection without separation]
+Suppose on every span of two nonzero source directions the linear map
+$M$ has singular values in $[m,M_0]$ with $m>0$. Then RAP preserves
+radii and all nonzero distances to factors in $[1/\kappa,\kappa]$,
+$\kappa=M_0/m$. For a Gaussian matrix with entry variance $1/k$
+and $0<\epsilon<1$, it suffices that
+\[
+ k\ge 288\,\epsilon^{-2}\log(162 n^2/\delta)
+\]
+for simultaneous relative error at most $\epsilon$ with probability
+at least $1-\delta$ on a fixed finite set.
+\end{theorem}
+\begin{proof}
+For unit $u,v$ let $a=\norm{Mu}$, $b=\norm{Mv}$. Then
+$\norm{Mu-Mv}^2=(a-b)^2+ab\norm{Mu/a-Mv/b}^2$, proving the chord
+upper bound. Apply it to the inverse on the image of the span for
+the lower bound. Equation~\eqref{eq:chord} transfers both. Equal
+directions are exact. Compare classical angle inequalities \cite{angle}.
+
+A $1/4$-net of each span's unit sphere has at most $9^2$ points by
+disjoint balls of radius $1/8$. For fixed unit $x$, the chi-square
+Chernoff bound gives $\Pr(|\norm{Mx}^2-1|>t)\le2\exp(-kt^2/8)$
+for $0<t<1$ from the moment generating function $(1-2s)^{-k/2}$.
+Union bound with $t=\epsilon/6$. For the symmetric restricted form
+$M\p M-I$, replacing a maximizing unit vector by a net point costs
+at most half the operator norm. Thus squared singular values are
+within $\epsilon/3$ of one. The square root of
+$(1+\epsilon/3)/(1-\epsilon/3)$ is at most $1+\epsilon$.
+\end{proof}
+The constant is conservative and makes no useful prediction at $k=8$.
+The proof controls spans instead of absolute inner-product error.
+For a direct link with the hard problem write $Z_i=\sinh r_i\,\theta_i$.
+Its angular Gram is a rank-at-most-$k$ correlation matrix on nonzero
+rows. A direction table $\Theta$ comes from a common normalized map
+precisely when $UM\p=\diag(\lambda)\Theta$ for positive row scales,
+where $U$ stacks input directions. This holds for arbitrary $\Theta$
+when $U$ has full row rank, but fails for repeated directions assigned
+different outputs.
+
+\subsection{How much error loses a neighbour?}
+Fix an input row $0<d_1\le\cdots\le d_N$ and a cutoff $h<N$.
+Let $E_i=\sum_j(e_j/d_j-1)^2$ for the corresponding output row.
+\begin{theorem}[Sharp row relaxation]
+If at least $m$ original top-$h$ items are missing, then
+\[
+ E_i\ge C_m=\min_{\tau\ge0}\left[
+ \sum_{j=h-m+1}^{h}(\tau/d_j-1)_+^2+
+ \sum_{j=h+1}^{h+m}(1-\tau/d_j)_+^2\right].
+\]
+The infimum is sharp over unconstrained output rows. Put $C_0=0$
+and restrict $m\le\min(h,N-h)$. Recall is at least
+$1-\max\{m:C_m\le E_i\}/h$.
+\end{theorem}
+\begin{proof}
+Choose a threshold separating entrants from evictees, allowing ties.
+Each evictee pays at least the first hinge and each entrant at least
+the second. At fixed threshold the cheapest are the last $m$ insiders
+and first $m$ outsiders. The scalar objective is convex piecewise
+quadratic. Clip these insiders upward and outsiders downward at its
+minimizer. Each chosen outsider is now ahead of every chosen insider
+up to ties. At most $h-m$ insiders can precede the last chosen
+outsider if ties are resolved in its favour, so at least $m$ outsiders
+enter. Infinitesimal perturbations resolve ties.
+\end{proof}
+For one loss $C_1=(d_{h+1}-d_h)^2/(d_{h+1}^2+d_h^2)$.
+A sufficient condition for full recall under uniform relative error
+is $\epsilon<(d_{h+1}-d_h)/(d_{h+1}+d_h)$. Neither follows from
+a small global mean. On a geodesic place a query at zero and two
+candidates on opposite sides at distances $1,1+\eta$. Swap their
+radii. All relative errors are at most $\eta$ yet top-one recall
+at this query is zero for every $\eta>0$.
+
+\section{Algorithms}
+\subsection{Signed initialization and scalable fitting}
+Form a thin QR factorization $WX=QR$. Diagonalize $RJ_dR\p$ and lift
+eigenvectors with $Q$. This yields the spectrum of $A$ up to zeros.
+For an eigenpair $(q,\lambda)$ with $\lambda\ne0$, the corresponding
+unscaled coordinate for a row $x$ is
+\[
+ x\p J_dX\p Wq\,\operatorname{sign}(\lambda)/\sqrt{|\lambda|}.
+\]
+Choose the positive eigenvector future-pointing. To apply the trace
+relaxation, multiply each column by the square root of its new to old
+absolute eigenvalue ratio. Divide out row weights only once, as already
+done in this formula. Repair a row $(s,z)$ by taking
+$t'=\max(1,s)$ and $z'=\sqrt{(t')^2-1}\,z/\norm z$. Use the first basis
+direction at zero. This is a feasible initializer with an evaluable
+gap. The repair itself need not improve strain.
+
+In the hard model diagonalize $(WV)\p WV$, apply the analogous
+positive shift $L/k$ to the retained spatial spectrum, then reset
+each norm to $\sinh r_i$. For reciprocal time weights this is the
+method labelled Klein. For free weighted strain parameterize $WY$ by
+$(\sqrt{w_i^2+\norm{z_i}^2},z_i)$. Write $C=WX$, $F=WY$. The loss
+and its ambient derivative use small products only:
+\begin{align*}
+ S_W&=\tr((J_dC\p C)^2)+\tr((J_kF\p F)^2)
+            -2\tr(J_d C\p F J_k F\p C),\\
+ \nabla_F S_W&=4(FJ_k F\p FJ_k-CJ_d C\p FJ_k).
+\end{align*}
+These follow by expanding the squared trace and cycling factors.
+The spatial derivative adds the time derivative times $z_i/F_{i0}$.
+We initialize by the weighted signed shift and use L-BFGS. Separately,
+on small problems we run 60 steps at most of L-BFGS on $-B(v)$,
+starting from the uniform shift. Eigenvalue crossings cause nonsmoothness.
+Every evaluated bound is still valid. We compare both a time-preserving
+and a space-preserving repair of the final dual projection.
+
+\subsection{Relative stress and neighbourhood thresholds}
+For an oriented pair pool use mean $E$, replacing $\ac h$ by
+$\ac(h+10^{-12})$ after clipping roundoff to $h\ge1$. If $D>0$
+the scalar derivative before averaging is
+$2(e/D-1)/(D\sinh e)$ for smoothed output distance $e$.
+Multiply by the other endpoint with the Lorentz sign. We compare
+independent spatial factors with recomputed time (free), normalized
+rows at fixed radii (fixed), a shared normalized direction map
+(shared), and independent directions with radii $r_i\exp a_i$ and
+penalty $0.15\,\mathrm{mean}(a_i^2)$ (soft). The free factors start
+at the balanced shift, scaled per row by its initial time. The other
+fits start at Klein. Direction derivatives use the tangent projector
+divided by the unnormalized length.
+
+For rank variants add, for $h=5,10$,
+\[
+ \frac{0.4}{nh}\sum_{ij}
+ [\,\sigma_{ij}(e_{ij}/b_i-1)+0.035\,]_+^2,\quad
+ b_i=(d_{i,(h)}+d_{i,(h+1)})/2 ,
+\]
+where $\sigma=1$ inside the threshold and $-1$ outside.
+This penalizes violations near the decision boundary. Zero penalty
+separates the sets when there is a strict input gap. For large $n$ the
+default pool samples 256 candidates per row with replacement, skipping
+self. Its order statistics concern that pool only. Full training lists
+are used for all main small experiments.
+
+\paragraph{Convergence scope.}
+The unit constraints hold by construction. These objectives are
+nonconvex. Normalized parametrizations exclude a zero denominator.
+On compact subsets away from this singularity the smoothed objectives
+have locally Lipschitz gradients, including squared hinges. For exact
+gradient descent with Armijo backtracking on such a set, the descent
+lemma accepts all sufficiently small steps uniformly, so summing the
+decreases gives $\sum_l\norm{\nabla f_l}^2<\infty$ and stationary
+accumulation points. The experiments use limited-memory quasi-Newton
+steps and finite budgets instead. Solver status and gradients are
+recorded. Only the independent strain bound certifies objective quality.
+
+\subsection{Constrained out-of-sample insertion}
+Freeze $Y$. For a source query $x$, put $D_0=WYJ_k$, $g=WXJ_dx$.
+Fit the output $y$ to $\norm{D_0y-g}^2$ under $y\p J_k y=1$, $y_0>0$.
+This is weighted cross-Gram strain. For a prescribed time $x_0$ use
+$D_0=WZ$, $g=W(Vv+(s-t)x_0)$, where $v$ is the input spatial part
+and $s,t$ are target and source document times. The variable is then
+only the output spatial vector with squared length $\norm v^2$.
+The correction $(s-t)x_0$ is needed if document radii changed.
+
+\begin{theorem}[Insertion by a scalar solve]
+Assume $D_0$ has full column rank. Set $M=D_0\p D_0$ and let
+$(J,\rho)$ be $(J_k,1)$ in the free case or $(-I,-\norm v^2)$
+in the hard case. Choose $U$ with $U\p M U=I$,
+$U\p J U=\diag(\lambda)$ and put $b=U\p D_0\p g$.
+In the interval $1+\mu\lambda_i>0$, solve
+\[
+ \sum_i\frac{\lambda_i b_i^2}{(1+\mu\lambda_i)^2}=\rho,\quad
+ z_i=\frac{b_i}{1+\mu\lambda_i},\qquad y=Uz .
+\]
+An interior solution is the unique global minimizer. If the decreasing
+left side stays above the target, complete the solution at the right
+endpoint in its nullspace. For zero prescribed radius return the origin.
+\end{theorem}
+\begin{proof}
+Whiten by $M$ and diagonalize the transformed constraint. The displayed
+function has derivative $-2\sum_i\lambda_i^2 b_i^2/(1+\mu\lambda_i)^3$.
+In the free case orient the positive column of $U$ toward the future.
+It is timelike, so its product under $D_0$ is entrywise positive.
+Since $g>0$, the corresponding coefficient $b_i$ is positive.
+The function starts at positive infinity, and the output has positive
+Lorentz product with this future vector, proving sheet membership.
+In the hard case the left limit at minus infinity is zero, above
+the negative target.
+
+At the upper endpoint associated with the most negative eigenvalue
+the function tends to minus infinity unless $b$ vanishes on its
+eigenspace. In the latter case take the regular coordinates there,
+then add squared norm $(\rho-\sum_{\rm reg}\lambda_i z_i^2)/
+\lambda_{\min}$ in the singular block if needed. This also covers
+$b=0$ on a sphere. For any feasible competitor $\hat y$, stationarity
+and equality of quadratic constraints give the objective difference
+\[
+ (\hat y-y)\p(M+\mu J)(\hat y-y)\ge0 .
+\]
+Strict positivity off the solution holds in the interior.
+\end{proof}
+After precomputing the linear map from $x$ to $b$, the implementation
+bisects 64 times and repairs roundoff. Near a singular endpoint it
+restores the constraint in the extremal eigenspace. For a hard sphere
+with nonzero $b$, writing $l_i=-\lambda_i>0$, a left bracket is
+$-(1+\norm b\sqrt{l_{\max}}/\norm v)/l_{\min}$. The matrix formula
+makes query insertion asymmetric. A new document can be appended by
+the same rule with a frozen reference set. It does not reoptimize
+old coordinates or guarantee mutual distances among appended items.
+
+\section{Complexity analysis}
+For $n\ge d+1$, QR initialization costs $O(nd^2+d^3)$ and
+$O(nd+d^2)$ storage. After caching source products, a strain iteration
+costs $O(ndk+nk^2)$ with linear storage for fixed dimensions and
+fixed optimizer history. Query preprocessing costs
+$O(ndk+nk^2+k^3)$, followed by $O(dk+k^2+Bk)$ per query for $B$
+bisections and $O(dk+k^2)$ stored coefficients. Searching the
+compressed index is separate. Gaussian RAP needs $O(dk)$ per vector.
+
+A pool of size $p$ per row costs $O(npd)$ initially and
+$O(npk+np\log p)$ per independent stress iteration with ordinal
+sorting, plus $O(ndk)$ for a shared map. Storage includes the sampled
+edge arrays. Full stress and our small-instance evaluation are
+quadratic in pair storage. Exact concordance by explicit comparisons
+takes cubic training time. Dense diagonal certification costs $O(n^3)$
+per eigensolve and quadratic storage. The trace bound alone uses the
+thin factorization. Thus the scalable fit never needs the dense audit.
+
+\section{Numerical experiments}
+\subsection{Design}
+The requested paired benchmark uses curvature $-1$, $n=128$, $d=32$,
+$k=8$. For seeds 0,1,2 NumPy PCG64 generates a row-normalized Gaussian
+array, radii uniform on $[0.5,3.5]$, then a $k$ by $d$ Gaussian matrix
+with variance $1/k$. The fixed run replaces every radius by that
+seed's training mean, reusing directions and projection. The next
+32 directions and radii provide unseen queries using the same rule.
+The target is the source hyperbolic distance to training documents.
+This reproduces the specified protocol, which differs from the
+published RAP paper's larger grid.
+
+All methods use the same intrinsic $k$. Gaussian tangent projection
+maps $ru$ to $rMu$ in the target tangent space and exponentiates.
+PCA-RAP uses uncentered directions. Hydra implements Algorithm 1
+through its projected output. For a realizable input its pre-projection
+time is at least one by the tail identity above. Our normalize baseline
+instead divides a truncated row by its Lorentz length. Shift uses the
+signed trace correction, balanced-shift adds reciprocal time weights.
+Direct methods and shared use their fitted transforms. Independent fits
+use insertion with $w_i=t_i^{-1}$ and preserve the query radius only
+for fixed and rank-fixed. New queries never enter compression training.
+
+Additional settings include $(n,d,k)=(64,16,4),(256,64,16),(128,32,4)$,
+$c=0.25,4$, a jittered two-radius mixture, exponentially scaled axes,
+six direction clusters and two trees. The latter use accumulated random
+edge vectors and depth-like radii on a binary heap or a spine with
+random attachments. They are point clouds derived from trees. Two
+real networks from NetworkX, Zachary's karate club and the character
+graph of \emph{Les Mis\'erables}, supply shortest paths. We embed each
+whole graph once by spectral initialization and stress fitting to
+$0.55$ times unweighted path length, then split source vectors
+$(26+8,10\to3)$ and $(60+17,16\to4)$. Source training can see all
+vertices. Only compression is held out. These are locally constructed
+graph embeddings, with no pretrained text vectors.
+
+Mean relative error (MRE) averages $|e/d-1|$. We exclude self. Local error averages
+over the ten true nearest. Recall is intersection size divided by
+cutoff, with stable index ties. We average Kendall's $\tau_b$ and
+strict concordance over rows, excluding input ties for the latter.
+CSV files also record absolute, maximum relative, radial and RMS
+relative errors, time and traced allocation peaks. Radial error uses
+the returned frame with no post-hoc alignment. Entries below are means
+of seed metrics, including the mean of per-seed maxima.
+
+\begin{table}[ht]
+\centering\small
+\caption{Varied radii. Reconstruction columns precede held-out query columns.
+All entries except Kendall's coefficient are percentages.}
+\begin{tabular}{lrrrrrrr}
+\toprule
+&\multicolumn{5}{c}{Training}&\multicolumn{2}{c}{Query}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-8}
+Method & MRE & Max & R@5 & R@10 & $\tau_b$ & MRE & R@5\\
+\midrule
+Gaussian RAP &7.92&62.39&32.76&48.96&.777&7.78&32.92\\
+Tangent &18.40&87.64&29.01&43.31&.646&17.38&28.75\\
+PCA-RAP &5.63&56.51&50.10&61.61&.840&6.10&43.54\\
+Hydra &6.56&58.01&42.14&54.84&.826&6.74&39.17\\
+Normalize &71.05&93.76&22.08&30.08&.550&75.10&23.12\\
+Shift &6.70&57.42&42.03&53.53&.828&6.89&38.96\\
+Balanced-shift &5.78&57.27&46.35&60.29&.845&6.25&38.33\\
+Klein &5.68&57.78&46.41&59.51&.842&6.20&39.38\\
+Shared &5.56&32.91&51.87&63.36&.840&6.22&42.92\\
+Fixed &5.56&30.80&53.91&63.83&.841&6.20&39.17\\
+Soft &5.56&30.82&53.65&64.17&.844&6.38&38.75\\
+Free &5.55&29.81&55.10&64.84&.844&6.38&40.83\\
+Rank-fixed &6.12&46.87&72.71&71.30&.822&6.36&38.54\\
+Rank-free &6.19&42.85&75.00&74.71&.830&6.59&41.25\\
+Strain &5.74&57.45&47.14&60.83&.846&6.29&37.29\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Failures and refinements}
+Naive normalization shrinks radii severely (mean absolute radial
+error 1.349 in the varied case). Correcting the spectrum before row
+repair alone also failed to beat Hydra in varied MRE. Balancing
+improved this, and fitting relative stress almost halved the maximum
+error compared with PCA-RAP. Fixed, soft and free have mean absolute
+radial errors $0,0.0187,0.0241$ respectively. Rank-free improves local
+relative error from 6.55 to 5.63 percent compared with free, while
+global MRE increases. On fixed radii Gaussian RAP, PCA-RAP and rank-free
+score 17.03, 32.71 and 65.73 percent training R@5 but only 16.04,
+30.21 and 22.29 percent on new queries. Radial diversity can make
+nearest-neighbour prediction easier. It changes the task substantially.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{../figures/retrieval.pdf}
+\caption{Training gain and query transfer. Right panel compares the
+same frozen PCA-RAP documents with two query rules. Bars there show
+pointwise 95 percent paired $t$ intervals over seeds.}
+\end{figure}
+
+The discrepancy suggested giving more weight to smaller radii in
+insertion. On seeds 3--12 we explored $w_i=t_i^{-p}$ for
+$p=0,1,2,3$ on Klein and strain documents. For varied radii Klein R@5
+was 31.81, 41.19, 47.19 and 46.75 percent. We chose $p=2$ for a
+separate comparison on seeds 13--42 and added PCA-RAP documents.
+This is exploratory method development with a fresh seed block.
+The actual squared residual weights are $t_i^{-4}$. On a common shell
+the exponent cannot affect the insertion optimum.
+
+\begin{table}[ht]
+\centering\small
+\caption{Fresh queries, 30 seeds per condition. Same PCA-RAP documents.
+Gain in percentage points with 95 percent paired half-width.}
+\begin{tabular}{lrrrrr}
+\toprule
+&\multicolumn{2}{c}{Query R@5 (\%)}&&\multicolumn{2}{c}{MRE (\%)}\\
+Case & Direct & Insert & Gain & Direct & Insert\\
+\midrule
+Varied &43.83&48.08&$4.25\pm1.82$&6.31&6.35\\
+Fixed &27.67&27.00&$-0.67\pm1.03$&7.02&6.83\\
+Clusters &52.33&67.50&$15.17\pm1.68$&4.84&2.17\\
+Anisotropic &78.96&80.10&$1.15\pm0.72$&2.38&2.22\\
+\bottomrule
+\end{tabular}
+\end{table}
+For comparison the fully free weighted-strain fit with $p=2$ reached
+46.48, 27.29, 57.92 and 79.48 percent respectively in that order.
+Direct Gaussian RAP reached 33.04, 18.40, 61.31 and 46.19 percent.
+The benefit depends on the document geometry. In particular a free
+fit can lose to Gaussian projection on clustered queries.
+
+\subsection{Bounds and scaling}
+On varied data the mean maximum-error floor from \eqref{eq:floor}
+with the signed trace bound increases from 2.92 to 4.53 percent
+after balancing. The fixed-radius constraint on the same varied input
+gives 4.73 percent with balancing. These floors leave a substantial
+gap. In contrast, for squared balanced strain the mean ratio minus
+one against the trace bound was 3.56 percent on varied input, falling
+to 0.137 percent against the diagonal dual. Across all 42 cases and
+seeds the largest diagonal gap was 0.991 percent after rounding.
+These are floating-point evaluations with no directed rounding.
+The primal used here is the matrix-free fit, not the repaired dual
+candidate in the separate dual CSV.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{../figures/certificates.pdf}
+\caption{Left, two bounds on the same weighted strain fit. Right,
+a fixed 15-step budget with $d=32,k=8$. The dashed curve is a
+storage formula, not measured memory.}
+\end{figure}
+Scaling to $n=32768$ took 2.70 seconds with 102.3 MiB peak traced
+allocations for fitting and insertion setup in this run. At $n=512$
+these were 0.034 seconds and 1.68 MiB. These single-process measurements
+exclude input generation and evaluation. Timings include allocation
+tracing and depend on machine load. Python tracing can miss native
+workspace and is not total resident memory. Query timings use small
+batches. Of 294 iterative main fits, 267 reached the 80-iteration
+budget. Reported values describe finite iterates.
+
+\paragraph{Additional checks.}
+On the binary and spine trees, free training MRE was 2.75 and 3.89
+percent, versus 5.16 and 11.84 percent for PCA-RAP. For new queries
+on the two real-network embeddings, rank-free R@5 was 80.0 and 63.9
+percent versus 75.8 and 66.3 percent for PCA-RAP. The two graphs
+therefore give mixed evidence. These small splits share the same
+underlying graph across seeds.
+
+\section{Limitations}
+The spectral guarantee concerns a specific loss. A small matrix gap
+does not bound recall without local margins. The row theorem can be
+vacuous with many candidates. Query insertion globally solves one
+cross-strain problem, not the discrete ranking problem. The normal
+matrix must be positive definite. Extremely large radii, nearly
+singular designs and nearly coincident points need more stable
+arithmetic. Source graph distances partly reflect the graph fitting
+algorithm. The main grid has only three seeds. The further intervals
+are marginal, have no multiple-testing adjustment and describe only
+the stated synthetic generators. No language retrieval or downstream
+question answering performance is inferred.
+
+\section{Open problems}
+Can a diagonal dual be optimized using only matrix-vector products
+with rigorous residual bounds at eigenvalue crossings? When do the
+flat-projector equality cases persist under perturbation? Can one
+learn separable query weights from margins on held-out documents,
+and certify their recall under distribution shift? How much of the
+rowwise budget is achievable under simultaneous Lorentz constraints?
+A useful next empirical test would freeze an independently trained
+large text index with genuine query-document relevance labels.
+
+\begin{thebibliography}{99}\small
+\bibitem{rap} J. Liu et al. RAP: Radial-Angular Random Projection for Hyperbolic Representations. arXiv:2611.34298.
+\bibitem{hydra} M. Keller-Ressel and S. Nargang. Hydra: A method for strain-minimizing hyperbolic embedding of network- and distance-based data. arXiv:1903.08977.
+\bibitem{land} M. Keller-Ressel and S. Nargang. Strain-Minimizing Hyperbolic Network Embeddings with Landmarks. arXiv:2207.06775.
+\bibitem{low} P. Jawanpuria, M. Meghwanshi and B. Mishra. Low-rank approximations of hyperbolic embeddings. arXiv:1903.07307.
+\bibitem{hdm} P. Tabaghi and I. Dokmani\'c. Hyperbolic Distance Matrices. arXiv:2005.08672.
+\bibitem{sf} P. Tabaghi, M. Khanzadeh, Y. Wang and S. Mirarab. Principal Component Analysis in Space Forms. arXiv:2301.02750.
+\bibitem{horo} I. Chami et al. HoroPCA: Hyperbolic Dimensionality Reduction via Horospherical Projections. ICML, 2021.
+\bibitem{sala} F. Sala et al. Representation Tradeoffs for Hyperbolic Embeddings. ICML, 2018.
+\bibitem{complete} M. Putinar and P. K. Vishwakarma. Hyperbolic distance matrix completion. arXiv:2609.10403.
+\bibitem{corr} I. Grubi\v{s}i\'c and R. Pietersz. Efficient rank reduction of correlation matrices. arXiv:cond-mat/0403477.
+\bibitem{weight} N. Gillis and F. Glineur. Low-rank matrix approximation with weights or missing data is NP-hard. arXiv:1012.0197.
+\bibitem{bm} I. Benjamini and Y. Makarychev. Dimension Reduction for the Hyperbolic Space. arXiv:0710.1343.
+\bibitem{deng} C. Deng et al. Locality Sensitive Hashing in Hyperbolic Space. arXiv:2603.19724.
+\bibitem{ordinal} A. Suzuki et al. Generalization Error Bound for Hyperbolic Ordinal Embedding. ICML, 2021.
+\bibitem{angle} M. Lin and G. Sinnamon. The generalized Wielandt inequality in inner product spaces. arXiv:1201.6294.
+\bibitem{gtrs} T. K. Pong and H. Wolkowicz. The generalized trust region subproblem. Optimization Online, 2012.
+\end{thebibliography}
+\end{document}
