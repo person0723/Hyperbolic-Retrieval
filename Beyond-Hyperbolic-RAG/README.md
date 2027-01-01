@@ -6,6 +6,12 @@
 
 The research question and initial geometric directions came from the repository owner. AI assisted with the literature review, derivations, implementation, experiments and writing. This is an independent research report. It has no claimed publication status or institutional affiliation.
 
+## Study III · When can semantic transport be trusted?
+
+[Paper](transport/paper/main.pdf) · [Methods, figures and reproduction](transport/README.md) · [Numerical results](transport/results/)
+
+Does transport around a loop of medical contexts rotate semantic coordinates? On 1,404 titles we found an algebraic source of false replication. With direct descriptor adjustment, split agreement fell from 0.470 and 0.611 to −0.015 and 0.052 when we fitted each half separately. The study derives a noise correction and compares direct and flat paths on 623 retrieval queries. Development-selected transport did not improve either test collection over cosine.
+
 ## Study II · Can semantic roles identify a product geometry?
 
 [Read the follow-up paper](paper/axes.pdf) · [LaTeX](paper/axes.tex) · [Results and reproduction guide](results/facets/README.md) · [Model](src/facets.py)

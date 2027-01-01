@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,xcolor,fancyhdr}
+\definecolor{ink}{RGB}{23,59,87}
+\definecolor{teal}{RGB}{0,107,106}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={When can semantic transport be trusted?}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Beyond Hyperbolic RAG}
+\fancyhead[R]{\small\color{ink}Study III. Semantic transport}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\polar}{polar}
+\DeclareMathOperator{\skewpart}{skew}
+\title{\color{ink}\LARGE\bfseries When can semantic transport be trusted?\\[5pt]
+\large A split-sample obstruction and a noise correction for small-loop holonomy}
+\author{Beyond-Hyperbolic-RAG \quad $\cdot$ \quad Research note III}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We test whether a changing semantic subspace carries reproducible path dependence. Each medical context indexes a plane in the space of frozen title embeddings. Orthogonal alignment along three edges yields a holonomy whose leading coefficient is a quadratic form in the responses. We prove that a tempting split-sample check can give perfect replication for a purely additive signal with zero full-sample coefficient. We derive an unbiased estimator of squared leading holonomy under an explicit Gaussian working model. Among 1,404 titles, after adjusting for direct descriptors, agreement falls from .470 and .611 with shared design weights to $-.015$ and .052 with separate fits. Conditional rotation tests do not resolve residual structure at this adjustment level. Direct transport fails to improve on cosine under development-selected settings on two retrieval tasks. These conclusions concern a constructed field of response planes. Intrinsic curvature of language remains unidentified.
+\end{abstract}
+
+\section{From semantic roles to a connection}
+Two attributes can be distinguished while sharing much of their variation. Study II found this pattern for disease and chemical descriptors. Does the way one attribute is represented change as the other varies? If so, can one identify the same coordinates along different paths? We separate changing planes, path dependence, repeatability and retrieval utility.
+
+A finite collection of contexts has a trivial vector bundle in the elementary sense that one may choose a basis everywhere. Connections on its graph can still have nonidentity products around loops. We use orthogonal polar alignment as in vector diffusion maps \cite{vdm} and related transport algorithms \cite{ptu}. Representation holonomy has also been studied using loops in network inputs \cite{gauge}. Text-based curvature via conditional distributions \cite{texture} concerns another observable. Here the graph vertices are metadata categories. Its edges have no asserted intrinsic length. Our scale changes the tilt of the planes over a fixed graph. We do not infer topology, the Levi-Civita connection of a text manifold, or a limit as semantic distance shrinks.
+
+\paragraph{Design.}
+Source data come from NFCorpus \cite{nf}, the pinned PubMed identifier snapshot and the 2025 Medical Subject Headings (MeSH) of the U.S. National Library of Medicine \cite{mesh}. Indexing may change. NLM does not endorse this project. We reuse the frozen all-MiniLM-L6-v2 embeddings of Study II, normalized means of nonpadding token states including special tokens. Of 3,633 titles, 1,680 have both disease (C) and chemical or drug (D) annotations under that study's rules. Excluding cross-listed identifiers from the two roles, require at least one available preferred-name embedding per role. The name cache covers terms observed at least five times in the full collection and resolved in the dictionary. This leaves $n=1,404$ distinct normalized titles. No text of the papers beyond titles is embedded for this analysis.
+
+Choose C as context and vary D, then reverse their roles. A root means the first dotted component of a tree number. Use the eight most frequent context roots in this subset, allowing several per title and all placements. In frequency order these are
+\[
+\begin{array}{ll}
+ C & 23,\ 04,\ 18,\ 14,\ 12,\ 06,\ 19,\ 17\\
+ D & 27,\ 12,\ 02,\ 10,\ 23,\ 09,\ 03,\ 20 .
+\end{array}
+\]
+The smallest selected groups have 171 and 243 titles. We take all $\binom83=56$ triangles for each direction. They share edges, titles and parameters.
+
+For each title average the available unit name vectors in the varying role. Center these averages and take the first two orthonormal principal directions $U\in\RR^{384\times 2}$. The two scores standardized to unit population variance give $z_i\in\RR^2$. A sensitivity analysis uses components three and four. We condition on the entire metadata design, including these directions. Let $x_i$ be the title vector projected by $I-UU^\top$, and let $X$ have rows $x_i^\top$. The two channels of a response describe covariance with two semantic scores. They are observational associations and need not be causal effects or tangent vectors to an intrinsic distribution.
+
+\paragraph{Three adjustments.}
+For root $a$ with indicator $g_{ia}$ and count $n_a$, define an $n\times 2$ matrix $W_a^0$ by
+\[
+ (W_a^0)_{i,:}=\frac{g_{ia}}{n_a}(z_i-\bar z_a)^\top,\qquad
+ \bar z_a=\frac1{n_a}\sum_i g_{ia}z_i.
+\]
+Write $P_H$ for the projector onto the column space of a design $H$, and set
+\[
+ W_a=(I-P_H)W_a^0,\qquad A_a=X^\top W_a.
+\]
+In the raw case $H$ contains the intercept, which leaves the centered weights unchanged. The root design adds both scores and all C and D root indicators. The direct design also includes 331 binary direct identifiers appearing in at least five of the 1,404 rows. The three design ranks are 1, 42 and 371. These adjustments change the target. Direct adjustment can absorb real semantic structure, and sparsity can reduce power. The root labels may themselves be correlated with lexical or topical composition.
+
+\section{The induced graph connection}
+For a full-column-rank matrix $B$ put $\polar(B)=B(B^\top B)^{-1/2}$. At tilt $t$ use
+\[
+ F_a(t)=\polar(U+tA_a),\qquad R_{ba}=\polar(F_b^\top F_a).
+\]
+The first expression is defined since $U^\top A_a=0$. For the second assume nonsingular overlap. It minimizes $\norm{F_bR-F_a}_F$ over orthogonal $R$ by the singular value decomposition. Include virtual vertex $0$ with frame $U$. In this gauge $R_{a0}=I$ since $F_a^\top U$ is positive definite. An alternative path through vertex 0 therefore supplies a flat comparison.
+
+\begin{proposition}
+Under $F_a\mapsto F_a G_a$, $G_a\in O(2)$, the triangle product $T_{abc}=R_{ac}R_{cb}R_{ba}$ transforms by conjugation at $a$. In the displayed gauge, writing $\skewpart B=(B-B^\top)/2$,
+\[
+ T_{abc}=I+t^2\skewpart[(A_c-A_a)^\top(A_b-A_a)]+O(t^4).
+\]
+\end{proposition}
+\begin{proof}
+Orthogonal equivariance of the polar factor gives $R_{ba}\mapsto G_b^\top R_{ba}G_a$. The intermediate factors cancel. Expand
+\[
+ F_b^\top F_a=I+t^2\{A_b^\top A_a-(A_b^\top A_b+A_a^\top A_a)/2\}+O(t^4).
+\]
+The derivative of the polar factor at the identity is the skew part, by expanding the inverse square root. Multiplying around the loop gives the sum of the three skew parts. Expanding the two differences yields the formula.
+\end{proof}
+
+Let $K_{abc}$ be the upper right entry of this leading skew matrix. Its sign depends on orientation. The energy $K_{abc}^2$ is invariant. Our signed finite angle is $\operatorname{atan2}(T_{12},T_{11})$ when $\det T=1$, the negative of the conventional counterclockwise angle. Signed replication uses the same oriented metadata frame and vertex order in both samples. In three ambient dimensions transport between oriented planes with acute normal separation is induced by the shortest rotation of their normals. We check an octant-contained example against spherical triangle area, as well as the small-tilt expansion, reversal and gauge changes.
+
+\paragraph{Numerical scale.}
+For the first pair of scores at $t=3$, mean absolute triangle angles decrease from $0.345^\circ$ to $0.052^\circ$ for C contexts and from $0.244^\circ$ to $0.032^\circ$ for D after direct adjustment. The respective minimum edge singular values after adjustment exceed .978 and .988. Across $t\in\{.25,1,3,6,12\}$ we record angles, singular values and reversals. At $t=.25$ the relative error of the scaled angle vector against $K$ is below .0011 in all six primary settings. At $t=12$ it reaches .680 for raw D. The leading coefficient is a local diagnostic.
+
+\section{Why replication can be illusory}
+\begin{theorem}[Complementary splits]
+Suppose the same global weights are restricted to complementary sets $S,S^c$ and rescaled by two. If $X$ lies in the column space of $H$ columnwise, then every full $A_a$ vanishes. The two restricted estimates of the entire signed triangle vector are identical. Their cosine is one whenever the vector is nonzero.
+\end{theorem}
+\begin{proof}
+Write $A_a^{S}=2X^\top D_S W_a$ for the diagonal mask $D_S$. Since $X^\top W_a=0$, we have $A_a^{S^c}=-A_a^S$. Every $K$ is homogeneous quadratic and hence unchanged. Even the finite canonical overlaps are identical because only pairwise products of the $A$ matrices enter them.
+\end{proof}
+The problem is algebraic. It persists with a fixed metadata design independent of the title noise. As a control we substitute the exactly additive fitted signal $P_HX$ from the direct model. Across 50 balanced splits for each direction, the two restricted coefficient vectors agree perfectly while full energy is below $10^{-36}$. Recomputing local means, counts and nuisance projections in each half annihilates the additive signal in each fit. Its cosine is then undefined.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{Disease contexts}&\multicolumn{2}{c}{Chemical contexts}\\
+Adjustment & Shared & Separate & Shared & Separate\\
+\midrule
+Raw & .298 & .327 & .374 & .428\\
+Roots & .279 & .194 & .373 & .109\\
+Direct & .470 & $-.015$ & .611 & .052\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table reports mean cosine over 50 splits of actual title responses. For separate fits the global vocabulary, root selection, name basis and score standardization remain fixed, while all title-response weights are recomputed within each half. Repeated splits reuse the corpus. The 56 coordinates are dependent. These means describe stability conditional on metadata.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{../figures/replication.pdf}
+\caption{Left, shared weighting can create perfect agreement. Right, vertical bands are central 95\% rotation reference ranges divided by the analytic expectation. Points are observed ratios.}
+\end{figure}
+
+\section{What does a squared loop measure?}
+For one ordered triangle write $v=W_c-W_a$ and $b=W_b-W_a$ with subscripts on their columns. Define
+\[
+ M=\tfrac14(v_1 b_2^\top+b_2 v_1^\top-v_2 b_1^\top-b_1 v_2^\top).
+ \qquad K=\tr(X^\top M X).
+\]
+The last equality follows from the skew formula. Each $M$ has rank at most four. It is supported in the residual space of $H$. Its diagonal can be nonzero because the same title can enter both contrasts. The observed scalar statistic is the average of $K^2$ over triangles.
+
+\subsection{The limitation of excluding repeated titles}
+Put $h_{ij}=2M_{ij}\ip{x_i}{x_j}$ for $i<j$, extend symmetrically with zero diagonal and put $d_i=\sum_j h_{ij}$. Write $L=\sum_i M_{ii}\norm{x_i}^2$. The sum over ordered pairs of disjoint unordered edges equals
+\[
+ D_4=(K-L)^2-\sum_i d_i^2+\sum_{i<j}h_{ij}^2.
+\]
+Indeed each incident pair has been removed once per common vertex. A repeated edge was removed twice and needs one addition. With $n=2m$, the expected product of the two off-diagonal coefficients under uniform balanced thinning, using twice the full weights, is $16(m)_2^2D_4/(n)_4$ with falling factorials. Each specified disjoint edge pair must fall on its designated sides, and each quadratic contributes a factor four. We check the identity exhaustively for eight rows.
+
+Independent rows justify factoring expectations of the four distinct observations. They give no reason for the omitted \emph{mean} terms to vanish. For the purely additive C control we find an average $D_4$ of $1.35\,10^{-7}$ despite zero target. Even translating all responses by a constant leaves $K$ fixed for centered weights but can change $D_4$. We therefore report this diagnostic separately.
+
+\subsection{An exact rotation reference under an additive model}
+Following the rotation-test principle \cite{rotation}, suppose errors are invariant under orthogonal mixing of observations in the $d$-dimensional residual space. Independent Gaussian rows with the same arbitrary feature covariance and a mean in $H$ suffice. Write $G=YY^\top$ for the Gram matrix of the residuals in orthonormal residual coordinates, and restrict $M$ to those coordinates. Conditional on the orbit, replace $G$ by $OGO^\top$ with $O$ Haar orthogonal. This conditions on the spectrum and preserves dependence among triangles by using one rotation for all of them.
+
+\begin{proposition}
+With $B_0=B-I\tr(B)/d$ and $d>1$,
+\[
+ \mathbb E_O K=\tr(M)\tr(G)/d,\qquad
+ \operatorname{Var}_O K=\frac{2\norm{M_0}_F^2\norm{G_0}_F^2}{(d-1)(d+2)} .
+\]
+\end{proposition}
+\begin{proof}
+The orbit mean is scalar by orthogonal invariance and trace fixes it. The variance is an invariant quadratic form of $M_0$. Diagonalize $M_0$. Permutation symmetry leaves only a multiple of the sum of squares and a multiple of the squared sum of its eigenvalues. The latter vanishes. Summing variances over an orthonormal basis of traceless symmetric matrices gives $\norm{G_0}_F^2$ by Parseval. Divide by their dimension $d(d+1)/2-1$.
+\end{proof}
+
+For the eight two-column designs the joint span has dimension at most 16. We simulate its orientation by orthonormalizing a tall standard Gaussian matrix, then multiply by the residual singular values. This avoids a dense $d$ by $d$ rotation per draw. With 999 draws the simulated means are within 3.1\% of the exact second moments across all twelve designs. We also multiply leverage-adjusted residual rows by independent random signs (399 draws, approximate). Upper tail proportions use a plus-one convention. Selection of controls and comparisons was exploratory. We make no multiplicity-adjusted claim.
+
+\begin{center}\small
+\begin{tabular}{llrrrr}
+\toprule
+Context & Adjustment & Energy $\times10^8$ & Null mean $\times10^8$ & Rotation $p$ & Sign $p$\\
+\midrule
+C & Raw & 83.42 & 11.79 & .001 & .0025\\
+C & Roots & 21.34 & 5.39 & .001 & .0025\\
+C & Direct & 1.43 & 1.14 & .219 & .2075\\
+D & Raw & 43.71 & 4.31 & .001 & .0025\\
+D & Roots & 5.57 & 1.99 & .005 & .0025\\
+D & Direct & .64 & .40 & .104 & .1100\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For scores three and four the direct-adjustment rotation values are .345 and .376. The null changes with the design. Rejection signals departure from the specified additive model under its assumptions. It cannot by itself identify nonzero population holonomy. Conversely the direct results do not prove flatness.
+
+\section{Estimating the energy of the mean field}
+Let $X=B+E$ with fixed mean $B$, independent centered Gaussian rows of $E$ with common covariance $\Sigma$ (possibly singular). Let $P$ be a fixed projector containing the columns of $B$ and the range of $M$, and let $\ell=\tr(I-P)>1$. Define
+\[
+ S=X^\top(I-P)X/\ell,\qquad
+ \hat\tau=\tr S,\qquad
+ \hat\nu=\frac{\ell^2\tr(S^2)-\ell(\tr S)^2}{(\ell-1)(\ell+2)}.
+\]
+The following correction targets the leading coefficient at the conditional mean planes. It does not estimate squared finite angle.
+\begin{theorem}
+Write $m=\tr M$, $r=\tr(M^2)$ and $\kappa=\tr(B^\top M B)$. Then
+\[
+ \boxed{\widehat{\kappa^2}=(K-m\hat\tau)^2-
+ 4\tr(X^\top M^2 X S)+2(r-m^2/\ell)\hat\nu}
+\]
+has expectation $\kappa^2$. This also holds after averaging across a fixed set of triangles with the same working mean model.
+\end{theorem}
+\begin{proof}
+Write $\tau=\tr\Sigma$ and $\nu=\tr(\Sigma^2)$. In orthonormal residual coordinates $\ell S$ is a sum of $\ell$ independent Gaussian outer products and is independent of $PX$. Thus $\mathbb E S=\Sigma$ and $\operatorname{Var}(\hat\tau)=2\nu/\ell$. For independent centered Gaussian vectors $u,v$ with covariance $\Sigma$, the expectations of $\norm u^4$ and $\ip u v^2$ are $\tau^2+2\nu$ and $\nu$ by diagonalization. Hence $\mathbb E\tr(S^2)=(1+1/\ell)\nu+\tau^2/\ell$, giving $\mathbb E\hat\nu=\nu$.
+
+Expanding $K$ around $B$ gives a constant, a linear term and a quadratic term. The last two have zero covariance by odd symmetry. Diagonalizing $M$ and using row invariance gives
+\[
+ \mathbb E K=\kappa+m\tau,\qquad
+ \operatorname{Var}(K)=4J+2r\nu,\qquad
+ J=\tr(B^\top M^2 B\Sigma).
+\]
+Since $M=PMP$, independence gives
+$\mathbb E\tr(X^\top M^2 X S)=J+r\nu$.
+The expectation of the first squared term is $\kappa^2+4J+2r\nu+2m^2\nu/\ell$. Adding the two corrections cancels all terms but the target. Linearity handles dependent triangles.
+\end{proof}
+
+The projector used for each score pair spans the direct design and all local weight columns from the three adjustments, leaving $\ell=1,017$. These assumptions are working approximations. Unit-normalized titles have bounded support and residuals can be heteroscedastic, dependent or contain omitted structure. If the mean has components outside $P$, the residual covariance can absorb them. Negative estimates are retained. We do not interpret them as negative energies.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{Scores 1--2}&\multicolumn{2}{c}{Scores 3--4}\\
+Corrected energy $\times10^8$ & C & D & C & D\\
+\midrule
+Raw & 58.12 & 33.27 & 79.89 & 4.33\\
+Roots & 9.36 & 1.52 & 8.27 & 2.28\\
+Direct & $-.177$ & .182 & $-.202$ & $-.122$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{A changing plane with zero leading coefficient}
+Take six equally spaced angles $\theta_a$ with unit vectors $v_a=(\cos\theta_a,\sin\theta_a)^\top$. In each group use 24 equally spaced unit vectors scaled by $\sqrt2$ as scores $z$. Construct twelve-dimensional normal responses with mean $\gamma A_a z$ plus independent standard Gaussian noise. In the first family set $A_a=(v_a,0,\ldots,0)e_1^\top$, with the padded vector a column. Only the first column varies, so all leading skew terms vanish. In the second set $A_a=e_1v_a^\top$. Now the skew term reads a signed area. In both cases average slopes vanish and within-group score covariance is the identity, so removal of group intercepts and global score effects preserves the mean field.
+
+At $\gamma=.8$ the additive rotation test rejects in 73 of 150 trials for the first family despite zero leading energy. It rejects in 150 of 150 for the second, and 6 of 150 under pure noise (99 rotations, nominal .05). In a separate 1,500 repetitions per setting the uncorrected means at .8 are .08000 and .35705. Corrected means are .00118 and .27745, with Monte Carlo standard errors .00102 and .00350, against targets zero and .27648. This validates the correction within the model. Power near zero remains limited.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{../figures/calibration.pdf}
+\caption{Independent synthetic calibration. Error bars show two Monte Carlo standard errors of the corrected mean. The vertical scales differ between panels.}
+\end{figure}
+
+\section{Retrieval with a flat comparator}
+Use the original unit 384-dimensional title and query vectors, with the same graph learned from NFCorpus for both tasks. Let $\mu$ be the mean of the eligible titles. Assign vector $x$ to the vertex whose normalized group mean of centered titles has greatest inner product with $x-\mu$. No descriptor is required at query time. For query $x$ and candidate $y$ assigned to $a,b$, define $\alpha=F_a^\top x$, $\beta=F_b^\top y$. Compare
+\[
+ s_R(x,y)=x^\top y+\alpha^\top(R_{ab}-F_a^\top F_b)\beta
+\]
+to $s_I$, replacing $R_{ab}$ with the two-step route through $U$, which is identity in our gauge. Both preserve the same ambient remainder. Their difference is exactly $\alpha^\top(R_{ab}-I)\beta$, isolating the effect of path choice. Under a gauge change the two-step route must transform as well. This score need not be a distance.
+
+\begin{proposition}
+For the complete graph with $R_{aa}=I$, $R_{ba}=R_{ab}^\top$ orthogonal, the block matrix $[R_{ab}]$ is positive semidefinite exactly when all triangle products are identity.
+\end{proposition}
+\begin{proof}
+If positive semidefinite, write $R_{ab}=V_a^\top V_b$. Each $V_a$ is an isometry. Since the cross Gram matrix is orthogonal, projection onto the range of $V_a$ preserves every norm in the range of $V_b$. Their ranges agree, giving $R_{ab}R_{bc}=R_{ac}$. Conversely the triangle identities give $R_{ab}=R_{a1}R_{1b}$, a Gram factorization.
+\end{proof}
+This obstruction concerns the transport kernel alone. Exact scoring can still precompute two coordinates and a vertex per document and apply the eight possible query corrections in $O(384N)$ work including the baseline scan. Relative to 384 floats the cached correction needs two additional floats and a vertex index, or one can recompute it. Study I measures latency for other scorers. No speed advantage is claimed here.
+
+\paragraph{Protocol.}
+Use PC1--2, both context directions and raw or direct adjustment. Within each of the four settings select $t$ from $0,3,6,12$ by polar nDCG@10 on 323 NFCorpus development queries after excluding a test duplicate. Compare both paths at that selected tilt. The zero option is ordinary cosine. Test exhaustively on all 323 NFCorpus queries over 3,633 titles and 300 SciFact queries over 5,183 titles \cite{beir}. Stable corpus order breaks ties. This is an exploratory, transductive title-only study with previously inspected benchmarks. We reuse the first two studies' scoring conventions and report paired 95\% percentile intervals over 5,000 resamples of queries. Frame fitting uses metadata but no relevance judgments. Model selection uses development relevance.
+
+\begin{center}\small
+\begin{tabular}{llrrrrr}
+\toprule
+& & &\multicolumn{2}{c}{NFCorpus}&\multicolumn{2}{c}{SciFact}\\
+Context & Adjustment & $t$ & Flat & Polar & Flat & Polar\\
+\midrule
+C & Raw & 0 & .28842 & .28842 & .56442 & .56442\\
+C & Direct & 3 & .28823 & .28816 & .56402 & .56402\\
+D & Raw & 0 & .28842 & .28842 & .56442 & .56442\\
+D & Direct & 0 & .28842 & .28842 & .56442 & .56442\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For C direct, development nDCG rises from .28655 to .28679. Test differences against cosine are $-.000268$ $[-.000794,.000030]$ and $-.000405$ $[-.001357,.000140]$. Against the flat path they are $-.000070$ and zero. As a stress test at $t=12$, raw D on SciFact reaches .56696 versus .56660 for the flat path. The polar minus flat interval is $[-.000444,.001487]$. Development chose zero in that setting. A few favorable comparisons do not support switching the retrieval metric. The underlying two-coordinate change can also be too small to affect rankings.
+
+\section{Scope and conclusion}
+The combination of three observations matters. A shared fit can create perfect split agreement. A change in response planes can reject an additive reference even with zero leading holonomy. Squaring estimated loop coefficients produces a positive noise contribution. These provide distinct reasons to require independent fits, matched flat paths and explicit noise assumptions. The algebraic split obstruction and the fixed-design correction are derived here for this experiment, without a priority claim.
+
+In this vocabulary the strongest raw effects diminish when common descriptor identity is removed. Remaining energy is small and unstable across score pairs. A useful follow-up would collect matched texts whose attribute changes are assigned in advance, obtain independent responses to each change and estimate the same loop twice. Their product targets squared population signal if the two signed estimates are independent and unbiased. Such replication would reduce reliance on both the Gaussian approximation and the observational metadata design.
+
+\paragraph{Reproducibility and credit.}
+The repository owner proposed the research direction. AI assisted with the derivations, implementation, experiments and writing. This independent note accompanies code, a reproducibility guide and numerical tables in the unified repository. No generation model was evaluated. The model and inputs retain their upstream terms.
+
+\begin{thebibliography}{9}\small
+\bibitem{vdm} A. Singer and H.-T. Wu. \href{https://arxiv.org/abs/1102.0075}{Vector Diffusion Maps and the Connection Laplacian}. Communications on Pure and Applied Mathematics, 2012.
+\bibitem{ptu} M. Budninskiy et al. \href{https://arxiv.org/abs/1806.09039}{Parallel Transport Unfolding}. 2018.
+\bibitem{gauge} V. Sevetlidis and G. Pavlidis. \href{https://proceedings.iclr.cc/paper_files/paper/2026/hash/fd643f9a862a38710fb2da6f85122dc8-Abstract-Conference.html}{Gauge-invariant representation holonomy}. ICLR, 2026.
+\bibitem{texture} K. Grover et al. \href{https://proceedings.mlr.press/v306/grover26b.html}{Text Has Curvature}. ICML, 2026.
+\bibitem{rotation} {\O}. Langsrud. \href{https://www.langsrud.com/stat/rotation.htm}{Rotation tests in multivariate linear regression}. 2005.
+\bibitem{nf} V. Boteva et al. \href{https://www.cl.uni-heidelberg.de/statnlpgroup/nfcorpus/}{A Full-Text Learning to Rank Dataset for Medical Information Retrieval}. ECIR, 2016.
+\bibitem{mesh} U.S. National Library of Medicine. \href{https://www.nlm.nih.gov/mesh/intro_trees.html}{MeSH Tree Structures}, 2025 release. PubMed indexing as pinned in Study II.
+\bibitem{beir} N. Thakur et al. \href{https://arxiv.org/abs/2104.08663}{BEIR}. NeurIPS Datasets and Benchmarks, 2021. See the parent bibliography for SciFact and the frozen encoder.
+\end{thebibliography}
+\end{document}
