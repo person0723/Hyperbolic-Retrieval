@@ -1,0 +1,20 @@
+{
+  "train": {
+    "n": 948,
+    "sha256": "341a291bc603b8d70393568dcba939bffb8da699cced300f14ebddc94510a03d",
+    "clipped": 15,
+    "identical_documents": 2
+  },
+  "validation": {
+    "n": 225,
+    "sha256": "01915fa27134ceb0439abd61a7427bddf5b3be6356aaac962bef6520ab446ae4",
+    "clipped": 0,
+    "identical_documents": 0
+  },
+  "test": {
+    "n": 1383,
+    "sha256": "5eb79ec32e82ff17ef6c2f47b75baca182013053ed74672d426bbc338af05d67",
+    "clipped": 20,
+    "identical_documents": 0
+  }
+}

@@ -1,0 +1,485 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,xcolor,fancyhdr}
+\definecolor{ink}{RGB}{23,59,87}
+\definecolor{teal}{RGB}{0,107,106}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Does interaction energy predict retrieval?}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Beyond Hyperbolic RAG}
+\fancyhead[R]{\small\color{ink}Study V. Interaction order}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\begin{document}
+\begin{center}
+{\small\color{teal}\textsc{Independent research report \(\cdot\) Study V}}\\[12pt]
+{\LARGE\bfseries\color{ink} Does interaction energy predict retrieval?}\\[7pt]
+{\large Semantic assignments, symmetry budgets and paired decisions}
+\end{center}
+\begin{abstract}
+We ask how much of a sentence representation must survive to preserve a
+relation. A finite product decomposition gives sharp dimension costs for
+affine relabelings. However, recoding the very same sentences moves the
+entire assignment signal down one order. In a controlled ownership task
+the relevant contrast carries only \(0.0303\%\) of centered energy on
+average. In a separate experiment a supervised rank-one bilinear score
+raises strict paired accuracy on NevIR from \(7.09\%\) to \(26.68\%\).
+A counting identity attributes 15.29 of those 19.60 percentage points to
+a higher frequency of opposite decisions. The score fails as a general
+retriever. A local restriction preserves the observed BEIR top tens,
+but gives no clear gain in broader retrieval. We separate statements
+about the design, the frozen encoder and the evaluation protocol.
+\end{abstract}
+
+\section{Which property should a geometry preserve?}
+
+Consider the statements \emph{Alice owns the hat. Bob owns the book.}
+and \emph{Alice owns the book. Bob owns the hat.} They agree in vocabulary
+and differ in assignment. A different retrieval problem asks which of
+many reports mentions Japan, tennis, 2020, amateur sport and coaches.
+Recovering the five attributes may suffice there. The two problems
+impose different requirements even on the same encoder.
+
+The earlier studies in this project considered hyperbolic pooling,
+semantic roles, transport and commuting edits. Study IV asked about
+the price of enforcing exact permutations of two vocabularies. Here
+we extend the calculation to many slots, then ask whether paying for
+most of the variance preserves a retrieval decision. A second question
+is whether a successful decision implies a useful global metric.
+The measurements below concern representation and retrieval only.
+
+\paragraph{Context and attribution.}
+We use classical analysis of variance on products \cite{owen},
+tensor contrasts, the variational principle for eigenvalues and
+low-rank matrix approximation \cite{ey}. The same-word contrast is
+related to the compositional reasoning tests of Winoground \cite{wino}.
+NevIR \cite{nev} supplies naturally sourced passages with contrastive edits
+and paired queries. Its authors already distinguish consistency from
+reversed and one-sided predictions. Bian et al.\ \cite{position} also
+distinguish preference from position in candidate pools. Our analysis
+concerns the exact coordinate shift, the price of symmetric approximation
+and a particular bilinear and local test of this distinction. We make
+no claim of priority for the underlying decomposition or spectral tools.
+
+\newpage
+\section{A finite dimension calculation}
+
+Let \(X=\prod_{i=1}^s [n_i]\), \(n_i\ge2\), with uniform distribution.
+Let \(F_t:X\to\RR^p\) be a feature table for wording \(t\in[T]\).
+Subtract each wording mean. Norms here are unweighted Frobenius norms.
+Set \(J_i=\mathbf1\mathbf1^\top/n_i\). Write
+\[
+ P_S=\bigotimes_i\begin{cases}I-J_i&i\in S,\\ J_i&i\notin S,\end{cases}
+ \qquad d_S=\prod_{i\in S}(n_i-1),\qquad F_{\le k}=\sum_{|S|\le k}P_S F.
+\]
+Here \(P_S\) acts on each wording separately. Orthogonality gives
+\(\|F\|^2=\sum_S\|P_S F\|^2\). Truncating by order projects on
+\emph{rows}. Compressing ambient features acts on \emph{columns}.
+
+Put \(G=\prod_i\mathfrak S_{n_i}\). Call a centered table \(Y\) admissible
+when a single linear action on its feature span implements every
+\(g\in G\) on all wordings, i.e. \(Y_t(gx)=A_gY_t(x)\) in column-vector
+notation. Centering an equivariant affine action gives this condition
+because each wording mean is fixed. We charge only for the centered part.
+For nonempty \(S\), define \(H_S(t,u)=\langle P_SF_t,P_SF_u\rangle_F\)
+with decreasing eigenvalues \(\lambda_{Sj}\).
+
+\begin{theorem}[Shared relabeling budget]
+For \(1\le h\le p\), the infimum of \(\|F-Y\|^2\) among admissible
+tables of rank at most \(h\) is
+\[
+ \|F\|^2-\max_{\substack{0\le a_S\le T\ {\rm integers}\\
+                    \sum_S a_Sd_S\le h}}
+                    \sum_{S\ne\varnothing}\sum_{j=1}^{a_S}\lambda_{Sj}.
+\]
+For \(h>p\), pad \(F\) with zeros first. The result concerns arbitrary
+linear actions without a requirement to preserve the feature metric.
+\end{theorem}
+
+\begin{proof}
+Stack the wordings. Admissibility is equivalent to invariance of the
+column space under row permutations. Indeed, evaluation functionals
+on that space transform by the dual action and identify with the row
+vectors on their span. Conversely equivariance implies invariance by
+matrix multiplication. The orthogonal projector of any invariant space
+commutes with all row permutations. Each wording block has entries
+depending only on which coordinates of \(x,y\) agree, by transitivity
+on each class of ordered pairs. The indicator matrices are tensor
+products of \(I_i\) and \(\mathbf1\mathbf1^\top-I_i\), hence span
+exactly the linear span of the mutually orthogonal \(P_S\).
+
+The projector is therefore \(\sum_S B_S\otimes P_S\) with orthogonal
+projectors \(B_S\) of ranks \(a_S\) and \(B_\varnothing=0\).
+It costs \(\sum_S a_Sd_S\) dimensions. Projecting \(F\) retains
+\(\sum_S\operatorname{tr}(B_SH_S)\), maximal on the leading eigenspaces
+since the diagonal weights in each eigenbasis lie in \([0,1]\) and
+sum to \(a_S\). If the projected columns fail to span the chosen space,
+perturb them arbitrarily little within it to full spanning rank, possible
+since its dimension is at most \(p\). This proves the infimum.
+\end{proof}
+
+\newpage
+\section{A relation invisible to main effects}
+
+Fix two names from disjoint lists and two objects from disjoint lists.
+Let \(p,q\in\{0,1\}\) exchange the order of persons and objects
+respectively. With \(P=(-1)^p,Q=(-1)^q\), the four unit vectors have
+the unique expansion
+\[
+ x_{pq}=m+Pu+Qv+PQb,\qquad b=(x_{00}-x_{01}-x_{10}+x_{11})/4.
+\]
+Every coefficient is a field on the four lexical slots. Average the
+two displays with equal assignment \(r=p\oplus q\). The resulting
+codes are \(m+b,m-b\). This average is the orthogonal projection of
+the table onto invariants of simultaneous reversal. We retain the
+wording mean here and never renormalize after averaging.
+
+\begin{proposition}[Order depends on coordinates]
+The assignment component occupies precisely the sum of the contrast
+blocks involving both order bits. Replacing \((p,q)\) by \((p,r)\)
+and keeping order at most \(k\) gives exactly the same assignment
+contrast as order \(k+1\) in the old coordinates.
+\end{proposition}
+\begin{proof}
+A lexical block on \(S\) in \(b\) multiplies \(PQ\) and therefore has
+order \(|S|+2\). With \(R=(-1)^r\) the expansion becomes
+\(m+Pu+PRv+Rb\). Averaging over \(p\) kills the middle two terms.
+The surviving contrast now has order \(|S|+1\).
+\end{proof}
+
+The simultaneous reversal is a nuisance symmetry chosen from the meaning
+of the sentences. An unlabeled point cloud cannot specify that choice.
+In particular the relabeling is a bijection and preserves every pairwise
+distance up to indexing. The rank of a candidate symmetric space cannot
+be read off from interaction order alone.
+
+\paragraph{An obstruction independent of curvature.}
+Take a balanced lexical sign \(L\), orthonormal \(e_1,e_2\), and
+\(x=(Le_1+\epsilon PQe_2)/\sqrt{1+\epsilon^2}\).
+Copy the table into another wording, optionally reversing the second
+coordinate. Both constructions have identical per-wording subset energies.
+The correct joint assignment is always preferred by the dot product
+in the first construction and always rejected in the second, for any
+\(\epsilon>0\). First-order truncation collapses both candidates even
+as retained variance tends to one. Any deterministic downstream map of
+the collapsed code preserves this tie. Further, mapping unit directions
+to a common radius \(\rho>0\) in curvature \(-1\) yields
+\(\cosh d=\cosh^2\rho-\sinh^2\rho\,\langle x,y\rangle\).
+Thus a change to that distance alone preserves the individual ranking
+on a shell. Neither argument rules out geometry acting before pooling.
+
+\newpage
+\section{Controlled measurements}
+
+We use frozen all-MiniLM-L6-v2 \cite{mini}, mean pooling over nonpadding
+tokens including special tokens, then unit normalization. Three complete
+grids have four wordings and 1,024 cells each. Sport varies country,
+sport, year, level and audience, each at four levels. Ownership A and B
+use disjoint lexical lists, four levels per list and two binary orders.
+Each wording is projected independently on its complete grid.
+This transductive diagnostic requires the factor labels, including which
+slots correspond across cells. It is not a predictor for an unseen grid.
+
+For sport we rank the other wording's entire gallery by cosine after
+truncation. Average top-one recall over the 12 ordered wording pairs
+is \(95.42\%\) at order one and \(92.34\%\) at full order. In A the mean
+of first-order fractions across wordings is \(96.82\%\).
+The assignment fraction \(4\sum\|b\|^2/\sum\|x-\bar x_t\|^2\)
+averages \(0.0303\%\) in the last layer and \(0.0446\%\) after block
+three. The embedding layer gives less than \(10^{-10}\) as a fraction.
+Layer results measure this encoder and prompt design only.
+
+\begin{center}
+\includegraphics[width=.98\linewidth]{../figures/order.pdf}\\[-2pt]
+\small Figure 1. Ownership A. Panel A pools centered sums across wordings.
+Panel B averages all ordered wording pairs, with half credit for ties.
+\end{center}
+
+Joint accuracy compares the two possible bijections by total dot score.
+At order two in A it is perfect even though only \(6.87\%\) of assignment
+energy remains. At that order \(b\) is constant across lexical choices.
+The assignment bit uses fixed disjoint lists, so the model can follow
+a list-level offset. With list B the corresponding rate is \(83.33\%\).
+At full order the rates are \(86.78\%\) and \(78.13\%\), while both
+individual decisions are correct only \(5.92\%\) and \(4.13\%\) of the time.
+
+For A, the dimension theorem and integer dynamic programming give
+widths \(12,50,170\) for \(95,99,99.9\%\) energy with wording zero,
+and \(18,100,511\) with four wordings. At width 384 the shared
+optimum retains \(99.825\%\). These are approximation costs, without
+a retrieval guarantee. The code processes each eigenvalue as one item
+of cost \(d_S\), requiring \(O(hT2^s)\) updates for budget \(h\).
+
+\newpage
+\section{From pooled features to two different decisions}
+
+Write paired queries as \(m\pm a\) and documents as \(n\pm b\),
+with signs corresponding to the labels. For a score \(q^\top Wd\),
+the two correct-minus-incorrect margins are
+\[
+ s_\pm=2(a^\top W b\ \pm\ m^\top W b).
+\]
+Hence joint matching succeeds iff \(a^\top Wb>0\). Strict paired
+accuracy requires \(a^\top Wb>|m^\top Wb|\). A constant translation
+of all queries changes only the second term. We tried fitting such
+a translation by ridge regression on training midpoint scores. None
+beat the unshifted validation strict accuracy.
+
+\begin{proposition}[Strict accuracy decomposition]
+Suppose there are no ties. Write \(A\) for the mean accuracy over
+individual questions, \(O\) for the fraction where the two questions
+choose different documents and \(S\) for the fraction where both are
+correct. Then
+\[
+                 S=O/2+(A-1/2).
+\]
+\end{proposition}
+\begin{proof}
+Exactly one answer is right on the fraction \(1-O\).
+On the other rows there are two or zero correct answers.
+Thus \(2A=2S+1-O\). The same equality holds in expectation with
+independent fair tie breaking.
+\end{proof}
+
+Randomly reversing the correct orientation within each pair would
+give \(O/2\) expected strict accuracy with the decisions held fixed.
+Independent guessing gives \(25\%\), while a random bijection gives
+\(50\%\). Neither is a universal chance level for a deterministic scorer.
+The identity is an accounting decomposition, without causal interpretation.
+
+\paragraph{Choosing a feature subspace.}
+On \(N\) training pairs let \(C=N^{-1}\sum_i a_ib_i^\top\).
+For a shared orthogonal projector \(W\) of rank \(k\), the mean
+margin is \(2\operatorname{tr}(W(C+C^\top)/2)\). The leading \(k\)
+eigenvectors are optimal by the same diagonal-weight argument as above.
+This objective ignores midpoint error. We also compare a fixed Gaussian
+QR basis, centered document PCA and document contrast PCA on \(b_i\).
+We fit the basis with ownership A wordings 0 and 1, then score wordings
+2 and 3. In B, with all lexical items changed, the 12 principal directions
+retaining \(95\%\) of training document variance preserve only \(8.86\%\)
+of test contrast energy. At width 64 the joint accuracies are \(76.17\%\)
+for random, \(78.91\%\) for PCA, \(84.38\%\) for contrast PCA and
+\(83.59\%\) for the supervised projector. Full width gives \(88.28\%\).
+
+\newpage
+\section{A low-rank score with midpoint control}
+
+We propose a surrogate in which the query midpoint and document
+contrast are independently resampled from training pairs. Let
+\(M=N^{-1}\sum m_i m_i^\top,\ D=N^{-1}\sum b_i b_i^\top\).
+Regularize both moments by \(A=M+\lambda\operatorname{tr}(M)I/p\)
+and \(B=D+\lambda\operatorname{tr}(D)I/p\). We assume nonzero traces
+and \(\lambda>0\). The rank-constrained problem is
+\[
+ \min_{\operatorname{rank} W\le k}
+   \tfrac12\|A^{1/2}WB^{1/2}\|_F^2-\langle W,C\rangle_F .
+\]
+The unregularized quadratic is half the mean squared leakage
+\((m_i^\top W b_j)^2\) over all \(i,j\). Recombination makes the problem
+tractable but discards within-pair dependence.
+
+\begin{proposition}
+Let \(A^{-1/2}CB^{-1/2}=U\Sigma V^\top\) be a decreasing singular
+value decomposition. A minimizer is \(W=LR^\top\) where
+\[
+ L=A^{-1/2}U_k\Sigma_k^{1/2},\qquad
+ R=B^{-1/2}V_k\Sigma_k^{1/2}.
+\]
+\end{proposition}
+\begin{proof}
+Set \(Y=A^{1/2}WB^{1/2}\), preserving rank. Completing the square
+leaves half the squared distance from \(Y\) to the whitened matrix
+plus a constant. The best rank-\(k\) approximation theorem \cite{ey}
+gives the result by truncation.
+\end{proof}
+
+Queries use \(L^\top q\), documents \(R^\top d\), with a dot product
+and no second normalization. This score need not be symmetric or
+positive definite. At rank one there are at most two strict document
+orders, a list and its reverse. This severely limits global retrieval.
+Moment fitting costs \(O(Np^2+p^3)\) time and \(O(p^2)\) auxiliary
+storage. Projection costs \(O(pk)\) per vector and exhaustive scoring
+costs \(O(kD_0)\) for \(D_0\) documents. At fixed width all projected
+indexes store \(k\) numbers per document. The bilinear model stores
+\(2pk\) projection entries versus \(pk\) for a shared basis and uses labels.
+Training cost and parameter count therefore differ.
+
+\paragraph{Protocol.}
+NevIR has 948 training, 225 validation and 1,383 test rows. We score
+the designated documents for each query separately. The pinned encoder
+truncates at 256 tokens, affecting 20 test strings. No test pair has
+identical tokenized documents. Validation maximizes strict accuracy on
+widths \(1,2,4,8,16,32,64,128,256,384\), and for the bilinear family
+also \(\lambda\in\{.01,.1,1,10,100\}\). First maximizers win. The
+bilinear choice is \(k=1,\lambda=10\). The larger search budget and
+exploratory sequence preclude a controlled claim of model superiority.
+
+\newpage
+\section{What the paired score measures}
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+NevIR test & Width & Both correct & Individual & Joint\\
+\midrule
+Frozen cosine &384&7.09&52.35&60.77\\
+Random basis &256&6.36&51.52&60.41\\
+Document PCA &128&6.87&51.77&59.04\\
+Contrast PCA &2&19.52&54.45&58.03\\
+Symmetric margin &1&22.05&55.75&57.52\\
+Bilinear &1&26.68&56.65&57.95\\
+\bottomrule
+\end{tabular}\\[3pt]
+Table 1. Percentages after validation selection. Joint matching sees both queries.
+\end{center}
+
+The bilinear score gives 323 strict wins and 52 losses relative to
+cosine. Opposite answers increase from \(9.47\%\) to \(40.06\%\),
+including a rise in pairs with both answers wrong from \(2.39\%\)
+to \(13.38\%\). The strict gain of 19.60 percentage points decomposes
+into 15.29 points from half the opposite-rate change and 4.30 points
+from individual accuracy, up to rounding. The estimated change in joint
+accuracy is negative but uncertain. The baseline and selected bilinear
+score have no individual test ties. We use a \(10^{-12}\) tolerance,
+failing ties for strict accuracy and assigning half credit for individual
+and joint rates.
+
+\begin{center}
+\includegraphics[width=.98\linewidth]{../figures/pair.pdf}\\[-2pt]
+\small Figure 2. NevIR decisions and the local method of Section 8.
+The last two rows use an expanded gallery with incomplete relevance labels.
+\end{center}
+
+\paragraph{Dependence and shortcuts.}
+Connect rows sharing a case- and space-normalized query, a similarly
+normalized document, or an identical document vector, across all splits.
+The 1,383 test rows occupy 698 components. Resampling components
+10,000 times gives percentile intervals for paired changes, in percentage
+points, of \([17.00,22.21]\) strict, \([2.54,6.05]\) individual and
+\([-5.92,0.29]\) joint. Excluding the seven test rows connected to
+development or training gives a strict increase of 19.70 points.
+Even among 679 rows with equal presence of a fixed list of query
+negation markers, strict accuracy is \(26.36\%\) versus \(8.69\%\).
+This post-hoc check leaves other lexical shortcuts open.
+
+\newpage
+\section{Restricting the score to near duplicates}
+
+Given the global failure of rank one, we tested a post-hoc restriction.
+Choose disjoint mutual nearest neighbors under corpus cosine above the
+training fifth percentile of paired document cosines (\(0.96774\)).
+For each query, exchange the two cosine scores of each linked pair
+if the rank-one order disagrees. Leave ties alone. This operation
+preserves the multiset of scores and changes only linked items.
+For a unit query, every change in a document score is bounded by
+\(\|d_i-d_j\|\le\sqrt{2(1-\tau)}\) at threshold \(\tau\), by
+Cauchy--Schwarz. A small change can still move a document many ranks.
+Our explicit neighbor search costs \(O(D_0^2p)\) time and \(O(D_0^2)\)
+space offline. Deployment would require testing approximate matching.
+The local method keeps the original index plus a scalar and a link per
+document. Each query needs one additional projection and a pass over links.
+
+\paragraph{Expanded gallery.}
+Deduplicate exact document vectors across NevIR test rows, giving
+2,087 documents. For each of 2,766 queries count its designated positive
+alone. This is a position diagnostic, since other documents are unjudged.
+No pair labels enter link construction. The 695 links recover 566
+designated pairs counting repetitions. Strict accuracy on the original
+pairs becomes \(16.20\%\), while joint accuracy falls to \(55.71\%\).
+The local change in expanded-gallery nDCG@10 is \(+0.00401\), with
+cluster interval \([-0.00120,0.00932]\). MRR changes by \(+0.00441\)
+with interval \([-0.00234,0.01130]\).
+
+\begin{center}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Gallery & Score & nDCG@10 & R@10 & R@100 & MRR\\
+\midrule
+NevIR & Cosine & .5659&.8377&.9573&.4822\\
+ & Rank one &.0043&.0094&.0611&.0056\\
+ & Local &.5699&.8398&.9581&.4866\\
+SciFact & Cosine and local &.5644&.6904&.8660&.5393\\
+ & Rank one &.0004&.0007&.0287&.0020\\
+NFCorpus & Cosine and local &.2884&.1355&.2913&.4927\\
+ & Rank one &.0111&.0025&.0286&.0389\\
+\bottomrule
+\end{tabular}\\[3pt]
+Table 2. Exact search. BEIR uses official test judgments and document titles.
+\end{center}
+
+\paragraph{Transfer.}
+The 5,183 SciFact and 3,633 NFCorpus titles yield two and 44 links
+respectively. No top-ten order changes for the 300 and 323 test queries.
+Inactivity does not establish robustness. Even at width 64, direct
+bilinear transfer yields nDCG@10 of only .0024 and .0166, versus
+.4919 and .2468 for in-corpus PCA with unnormalized projected scores.
+The learned objective has no term rewarding separation of unrelated topics.
+
+\newpage
+\section{Consequences for geometric model selection}
+
+The assignment experiment supplies an identifiability obstruction.
+The same metric data admit two factorial descriptions with different
+lowest predictive orders. Before interpreting a projection as a semantic
+axis, specify the edit, the nuisance operation and the task that should
+remain invariant. Test the edit with new vocabulary and new phrasings.
+The assignment sign in our design is a binary relation, with no intrinsic
+ordering by generality. These results give no basis for treating that sign
+as another radial coordinate in a product of hyperbolic spaces.
+
+\paragraph{A falsifiable next hypothesis.}
+If an edit is a genuine direction of increasing specificity, a scalar
+coordinate fitted on one branch of a taxonomy should order held-out
+parent--child pairs after independently varying the other attributes.
+One can randomize the branch orientation as a control and separately
+measure loss of topic retrieval. Only after establishing such directional
+transfer would we compare the corresponding product and single-factor
+geometries. This is an untested hypothesis.
+
+\paragraph{Limitations.}
+The controlled vocabulary is small and its partitions reveal information.
+The grid analysis uses all cells. NevIR is an edited contrast set, with
+repeated texts and limited judgments. The cluster intervals condition on
+the fitted models and omit training, tuning and exploratory choices.
+A single frozen encoder, one random basis, title-only transfer and no
+generation evaluation restrict generalization. The bilinear experiment
+uses supervised pairs. It is neither a reproduction of trained HypRAG
+\cite{hyp} nor evidence that geometric remapping beats it.
+
+\paragraph{Reproducibility and credit.}
+The repository owner proposed the research question. AI assisted with
+derivations, implementation, analysis and writing. Code, design tables,
+per-decision margins and reproduction instructions accompany this report.
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{owen} A. B. Owen. The dimension distribution and quadrature test
+functions. \emph{Statistica Sinica} 13 (2003), 1--17.
+\bibitem{ey} C. Eckart and G. Young. The approximation of one matrix
+by another of lower rank. \emph{Psychometrika} 1 (1936), 211--218.
+\bibitem{wino} T. Thrush et al. Winoground. \emph{CVPR}, 2022.
+\bibitem{nev} O. Weller, D. Lawrie and B. Van Durme.
+\href{https://aclanthology.org/2024.eacl-long.139/}{NevIR. Negation in Neural Information Retrieval}. \emph{EACL}, 2024.
+\bibitem{position} Y. Bian et al. Preference Is Not Position.
+\href{https://arxiv.org/abs/2610.26260}{arXiv:2610.26260}, 2026.
+\bibitem{mini} Sentence Transformers.
+\href{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}{all-MiniLM-L6-v2 model card}.
+\bibitem{hyp} \href{https://arxiv.org/abs/2602.07739}{HypRAG. Hyperbolic Dense Retrieval for Retrieval Augmented Generation}. arXiv:2602.07739, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

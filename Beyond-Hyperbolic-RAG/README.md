@@ -6,6 +6,12 @@
 
 The research question and initial geometric directions came from the repository owner. AI assisted with the literature review, derivations, implementation, experiments and writing. This is an independent research report. It has no claimed publication status or institutional affiliation.
 
+## Study V · Does interaction energy predict retrieval?
+
+[Paper](orders/paper/main.pdf) · [Methods and reproduction](orders/README.md) · [Measurements](orders/results/)
+
+In an ownership task, 96.82% of variation can be retained while all display-averaged assignments tie. A change of coordinates moves the assignment signal down one order. On NevIR a supervised rank-one score improves strict paired accuracy from 7.09% to 26.68% but fails at global search. Local swaps show no clear general retrieval gain.
+
 ## Study IV · Can two semantic edits commute?
 
 [Paper](edits/paper/main.pdf) · [Methods and reproduction](edits/README.md) · [Measurements](edits/results/)
