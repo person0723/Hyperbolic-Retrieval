@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,xcolor,fancyhdr}
+\definecolor{ink}{RGB}{23,59,87}
+\definecolor{teal}{RGB}{0,107,106}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Can two semantic edits commute?}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Beyond Hyperbolic RAG}
+\fancyhead[R]{\small\color{ink}Study IV. Commuting edits}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\diag}{diag}
+\title{\color{ink}\LARGE\bfseries Can two semantic edits commute?\\[5pt]
+\large Affine capacity, integrable edit fields and the cost of symmetry in retrieval}
+\author{Beyond-Hyperbolic-RAG \quad $\cdot$ \quad Research note IV}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Changing two disjoint text slots commutes by construction. Whether a frozen representation supports all these relabelings by shared affine maps is a different question. We characterize exact realizability and the infimum of the squared distance to a realizable grid. A single nonzero interaction requires a full $(n-1)(m-1)$-dimensional component under independent permutations of $n$ and $m$ levels. On 384-dimensional medical prompts, an exact symmetry constraint costs essentially zero for single wordings with 19 levels per slot, but 4.21\% of centered energy with 20. We construct reversible wording-dependent edits with vanishing Lie brackets. Relative to translations they reduce held-out squared error by 14.6\% in one domain and increase it by 6.5\% in another. On 378 real indexing conjunctions, short keyword queries score highest. Imposing exact metric symmetry fails to improve on original cosine retrieval on either official benchmark.
+\end{abstract}
+
+\section{Three questions about editing}
+Suppose a search request has a country and a sport. Changing the country and then the sport produces exactly the same text as applying the substitutions in reverse order. Any deterministic encoder will agree at that endpoint. This supplies a control with a known answer, but no test of learned compositionality. Instead we ask the following.
+\begin{enumerate}
+\item Can one affine transformation per vocabulary permutation implement all changes, including fixing unaffected items?
+\item Can learned, possibly source-specific edits commute, remain reversible and predict unseen sentences while preserving their wording?
+\item Does changing the retrieval metric to respect these edits help retrieve relevant documents?
+\end{enumerate}
+Our previous study constructed a connection from observational co-indexing data. Here we control text interventions, so we can measure error against actual edited embeddings. Linear analogies \cite{allen}, group-based disentanglement \cite{higgins}, attribute transformations \cite{li} and commuting Lie actions \cite{zhu} motivate this separation. We use elementary finite-dimensional arguments and a frozen encoder. We make no priority claim for the underlying representation theory.
+
+\paragraph{Two crossed designs.}
+We generate 12 wordings for every pair of 24 disease-branch and 24 chemical-branch MeSH descriptors, plus 12 wordings for each of 16 countries and 16 sports. The former are the most frequent descriptors of each branch in NFCorpus titles carrying both branches, using Study II's PubMed annotations, exclusion of cross-listed C and D codes and identifier tie breaking. Terms are indexing labels, including broad descriptors. The prompts request information without asserting facts about the pairs. The second vocabulary was chosen manually. Examples include \emph{Find papers about [A] and [B].} and \emph{How popular is [B] in [A]?} Exact templates and terms are supplied. This is a controlled benchmark of 9,984 prompts, not a random sample of natural discourse.
+
+We compute FP32 token states locally by a NumPy implementation of the pinned all-MiniLM-L6-v2 export, then mean pool all nonpadding tokens including special tokens. A comparison on 24 titles and eight queries per collection against the Study I caches gave maximum absolute coordinate error below $10^{-6}$. Unless specified, use the final unit vectors in $\RR^{384}$. Only parameters of postprocessing maps are fitted. No language model gradients or generative evaluations enter the experiments.
+
+\section{Exact relabeling as an invariant subspace problem}
+Let $x_{tij}\in\RR^p$ denote wording $t\in\{1,\ldots,T\}$ with levels $i,j$ of two slots. Subtract the mean within each wording and stack the centered rows into $X\in\RR^{Tnm\times p}$. Let $G=S_n\times S_m$ act by simultaneous row permutations $P_g$ on all wordings. We require $n,m\ge2$. For each $g$ allow a common linear part and a free intercept per wording. This is more permissive than a single affine map across wordings.
+\begin{proposition}
+Exact relabeling is possible if and only if $\im X$ is invariant under all $P_g$. Exact relabelings can then be chosen as an action on the centered row span, extended by the identity on its orthogonal complement, with a consistent choice of left or right convention.
+\end{proposition}
+\begin{proof}
+Taking means determines the intercepts, leaving $XM_g=P_gX$. Thus invariance is necessary and sufficient for solvability. On the centered row span linear extension of the prescribed relabeling is well-defined because every linear dependency is preserved. Composing these extensions agrees with relabeling on a spanning set. Taking inverses thus also gives inverses on that span.
+\end{proof}
+
+\paragraph{Three components.}
+For a centered wording grid $x_{ij}$, put $a_i=m^{-1}\sum_j x_{ij}$, $b_j=n^{-1}\sum_i x_{ij}$ and $c_{ij}=x_{ij}-a_i-b_j$. Broadcast the first two across the other slot. The three arrays are mutually orthogonal for the Frobenius inner product. Denote the components by $A,B,C$. Their per-wording row-index spaces have dimensions
+\[
+ d_A=n-1,\qquad d_B=m-1,\qquad d_C=(n-1)(m-1).
+\]
+In particular a visible interaction is a nonzero double-centered array, not an order effect. Let $G_\alpha$ be the $T$ by $T$ Gram matrix of the component arrays, with entries $\ip{X_{s,\alpha}}{X_{t,\alpha}}_F$.
+
+\begin{theorem}[Distance to an exactly relabelable grid]
+Let $\lambda_{\alpha i}$ decrease through the eigenvalues of $G_\alpha$. With free wording means, the infimum of squared Frobenius distance to grids in $\RR^p$ admitting all affine relabelings is
+\[
+ \boxed{\norm X_F^2-
+ \max_{\substack{0\leq k_\alpha\leq T,\ k_\alpha\in\mathbb Z\\
+                  \sum_\alpha k_\alpha d_\alpha\leq p}}
+ \ \sum_{\alpha=A,B,C}\sum_{i=1}^{k_\alpha}\lambda_{\alpha i}} .
+\]
+The dimension of the smallest invariant subspace containing $\im X$ equals $\sum_\alpha d_\alpha\,\mathrm{rank}(G_\alpha)$.
+\end{theorem}
+\begin{proof}
+Let $W$ be any invariant subspace of the centered row-index space. Its orthogonal projector commutes with every permutation, since the action is orthogonal. Between any two wordings a block of this projector has entries constant on orbits of ordered pairs of cells. Those orbits are determined exactly by equality of the first indices and equality of the second. The block is therefore a linear combination of tensor products of identity and all-ones matrices in the two slots. Such matrices act as scalars on each of the three component spaces, and separately on constants. Thus the full projector on the centered space has the form
+$\bigoplus_\alpha Q_\alpha\otimes I_{d_\alpha}$ in adapted coordinates. Symmetry and idempotence force $Q_\alpha$ to be orthogonal projectors on the wording space. Conversely all these choices commute with the action.
+
+The captured squared norm is $\sum_\alpha\tr(Q_\alpha G_\alpha)$. For fixed ranks the leading eigenvectors maximize each trace by the usual variational principle. The dimension cost is exactly the sum of ranks weighted by $d_\alpha$. Any admissible grid has columns in such a $W$ of dimension at most $p$, so its distance is bounded below by the optimal projection error. For the reverse inequality, projection of $X$ onto the optimal $W$ may have columns spanning a smaller, noninvariant subspace. Perturb the projected columns arbitrarily little within $W$ to span $W$ itself, possible since $\dim W\le p$. This proves the infimum statement. Full capture requires each $Q_\alpha$ to contain the range of its Gram matrix, proving the last claim.
+\end{proof}
+
+\begin{corollary}
+For a single wording, any exact realization with nonzero interaction needs $p\geq(n-1)(m-1)$. If both main effects are also present, $p\ge nm-1$. If $n+m-2\le p<(n-1)(m-1)$, both main effects fit and interaction is impossible, so the infimal loss is exactly $\norm{X_C}_F^2$.
+\end{corollary}
+These constraints come from the full permutation group. Two specified swaps, nonlinear actions and source-conditional translations need not satisfy the same dimension bound. No obstruction to arbitrary commuting maps follows.
+
+\subsection{How much does an individual fitted map lose?}
+A second quantity leaves the original grid fixed and optimizes each transformation separately. For $\Pi$ the projector onto $\im X$ and $P$ uniform in $G$,
+\[
+ \mathbb E_P\min_M\norm{XM-PX}_F^2
+ =\norm X_F^2-\tr(\Pi\,\overline C),\qquad
+ \overline C=\bigoplus_\alpha(G_\alpha/d_\alpha)\otimes I_{d_\alpha}.
+\]
+Indeed the residual is $(I-\Pi)PX$. Averaging $PXX^\top P^\top$ gives a commuting operator. The orbit argument above yields its block structure and taking component traces fixes the coefficients. Allowing an arbitrary rank-$p$ projector gives a relaxed lower bound by keeping the largest $p$ individual eigenvalues of $\overline C$. This relaxation can select a fraction of a symmetry component. The theorem requires entire copies. The two losses measure different approximation problems and need not have a fixed ordering.
+
+We compute the map loss with a truncated column space, retaining singular values above $10^{-7}$ of the largest. This is the least-squares residual with that retained span. It can exceed the unrestricted residual for tiny nonzero singular values. Reported orbit dimensions count Gram eigenvalues per component dimension above $10^{-12}\norm X_F^2$. An exhaustive test over all 36 permutations of a $3\times3$ grid checks the average formula. The integer maximum uses a dynamic program over the three components and a budget of $p$.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{../figures/capacity.pdf}
+\caption{Left, mean relative losses on four test wordings evaluated separately. The vocabularies are nested by frequency. Right, interaction energy fraction averaged over all 12 wordings. Layer zero precedes contextual attention.}
+\end{figure}
+
+\paragraph{What changes between 19 and 20 levels?}
+The first 19 terms per slot give $19^2-1=360$ centered cells and full numerical row rank on that centered space for each test wording. At 20, the three component costs are $19,19,361$. Keeping the interaction and just one main effect is possible. The optimum in these data keeps both main effects and drops the interaction. Nearest exact loss rises to 4.215\%, while separately fitted maps lose only 0.239\% and the relaxed lower bound is 0.175\%. At 24 the corresponding values are 4.101\%, 1.827\% and 1.481\%. The loss is relative to centered squared energy. A jump in this exact constraint need not cause a jump in retrieval error.
+
+With all four test wordings sharing the linear map, the optimal copy counts $(k_A,k_B,k_C)$ are $(4,4,0)$ for medical and $(4,4,1)$ for sport. Relative nearest-grid losses are 4.254\% and 0.224\%. With all twelve the counts become $(8,8,0)$ and $(12,12,0)$, with losses 4.989\% and 1.435\%. The one-wording sport examples admit exact interpolation but the observed condition numbers of the centered sample matrices exceed 460. Interpolation can be fragile.
+
+\paragraph{Encoder dependence.}
+Medical raw interaction is already 1.89\% at the input layer and rises to 4.76\% at layer six. For sport the values are near zero and 1.32\%. After unit normalization the final values are 4.37\% and 1.41\%. Input wordpiece counts, position changes, averaging and normalization can all contribute. These are properties of an encoder applied to chosen wordings, with no claim that natural language itself has this representation structure.
+
+\section{How much must a metric change?}
+Take the first six wordings and fit the additive chart on the observed cells by least squares,
+\[
+ x_{ij}\simeq \mu+B_A h_i+B_B k_j,\qquad B=[B_A\ B_B].
+\]
+Here $x_{ij}$ is the average of six unit vectors. The $h_i$ are the rows, viewed as columns, of an orthonormal Helmert basis of $\mathbf 1_n^\perp$ and likewise for $k_j$. The observed bipartite graph is connected. Indeed, if a sum of fitted effects vanishes on all observed edges then, by propagation along paths, each effect is constant on its side. The zero-sum constraints remove those constants. We check the design rank and assume $B$ has full column rank, as observed.
+
+There are two different notions of metric compatibility. Orthogonalizing the two contrast spaces is weaker than requiring all their label permutations to be isometries. Write $\kappa(G)$ for the spectral condition number of a positive definite metric matrix $G$.
+\begin{theorem}
+Let $Q_A,Q_B$ be orthonormal bases of the two ranges and $\rho=\norm{Q_A^\top Q_B}_2<1$.
+\begin{enumerate}
+\item The smallest $\kappa(G)$ making the ranges orthogonal is $(1+\rho)/(1-\rho)$.
+\item For all label permutations to act isometrically on the chart span the smallest condition number is
+\[
+ \min_{s>0}\ \kappa_2([B_A\ sB_B])^2 ,
+\]
+where $\kappa_2$ uses the largest and smallest nonzero singular values.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For Euclidean unit principal vectors $a,b$ with inner product $\rho$, the $G$ lengths of $a+b$ and $a-b$ must agree. Comparing extremes of the Rayleigh quotient proves the first lower bound. Set $D=[Q_A\ Q_B]$. Use $G=(DD^\top)^+$ on its range and identity on its orthogonal complement. Then $D^\top GD=I$ and the extreme eigenvalues of $D^\top D$ are $1\pm\rho$ by singular value decomposition.
+
+For the second part, invariance implies $B^\top GB=\diag(\alpha I,\beta I)$ with both scalars positive. Indeed averaging a single factor's permutations kills its cross block, and a matrix commuting with all permutations on centered coordinates is scalar by the equal-diagonal, equal-off-diagonal argument. Rescale $G$ and the second block so $D=[B_A\ sB_B]$ satisfies $D^\top G D=I$. The compressed metric on the range is forced to be $(DD^\top)^+$ there. Its eigenvalue ratio bounds the full ratio from below, attained by assigning any intermediate eigenvalue to the orthogonal complement. The ratio diverges as $s$ tends to zero or infinity, so a minimum exists.
+\end{proof}
+For numerical minimization the log condition number is convex in $\log s$. The log squared norm is a supremum of log sums of a nonnegative constant and a nonnegative multiple of $s^2$, using the transpose on unit vectors. The squared norm of the pseudoinverse has the analogous property in $s^{-2}$ since full column rank gives $D^+=\diag(I,s^{-1}I)B^+$. We minimize on $[-8,8]$ in log scale and find interior solutions. On the complete six-wording average the two condition numbers are 10.18 and 46.98 for medical versus 3.37 and 13.89 for sport. These measure anisotropy required by this fitted chart. The corresponding length distortion ratios are their square roots.
+
+\section{Learning edits on incomplete grids}
+\paragraph{Data split.}
+Randomly permute the two index orders independently with a fixed generator and color each cell by the sum of its two new indices modulo four. Fit on three colors and hold out the fourth, rotating through all four folds. Every level remains observed, but each target pair is absent from the fit. Training uses wordings 0--5, development 6--7 and testing 8--11. For each target cell sample three source cells without replacement with both levels different and both intermediate cells observed. Repeat each source-target edit for the four test wordings. This gives 6,912 medical and 3,072 sport two-step trials. Only the source vector and slot indices are provided to an edit method. We evaluate the final vector against the exact withheld wording and pair. This is a missing-combination test with known slot identities. The capacity diagnostics use the full grids separately and supply no fitted maps to this test.
+
+\paragraph{Affine actions.}
+Use column vectors and let $z=x-\mu$. Write $c=B^+z$ for joint coordinates and $r=z-Bc$. A joint swap replaces the first or second block of $c$ by its orthogonal simplex transposition. For example with $d=h_{i'}-h_i$ it acts by $c_A\mapsto c_A-dd^\top c_A$ since $\norm d^2=2$. Reconstruct $\mu+Bc+r$. This action is involutive and swaps in different slots commute. A joint overwrite sets $c_A=h_{i'}$ regardless of the old value. It commutes across blocks and is idempotent, but discards information.
+
+Separate controls read each block with $B_A^+$ or $B_B^+$ in isolation and add back the change through that block. They can interfere. The polar variant replaces $B$ by its orthogonal polar factor for encoding and decoding swaps, making them Euclidean isometries. Another baseline reflects around the perpendicular bisector of the two main-effect vectors shifted by $\mu$. It is individually isometric and may disturb the other slot. Finally translation adds $B_A d$ or the analogous second-slot difference. Translations have source-specific parameters. Reversal requires the opposite displacement, whereas the same swap can be applied twice.
+
+\subsection{A wording-dependent edit with zero Lie bracket}
+A fixed displacement can ignore a change in how a wording realizes the two levels. Fit $(\mu_t,B_t)$ on each of the six training wordings using the same observed cells. Their averages are $(\mu,B)$. Put
+\[
+ V=(I-BB^+)[\mu_1-\mu,\ldots,\mu_6-\mu],\quad
+ P=VV^+,\qquad w(x)=V^+(x-\mu).
+\]
+Here the six fitted wordings are numbered one through six for this formula. For a label displacement $d$, padded by zeros in the other block, define the affine vector field
+\[
+ L_d(x)=Bd+\gamma\sum_t w_t(x)(I-P)(B_t-B)d .
+\]
+\begin{proposition}
+All fields $L_d$ are complete, pairwise commuting and their flows are
+$\Phi_d^s(x)=x+sL_d(x)$. On any open set of constant rank their span is integrable.
+\end{proposition}
+\begin{proof}
+$V^+L_d(x)=0$ since $V^\top B=0$ and $V^+(I-P)=0$. Consequently the line $x+sL_d(x)$ preserves $w$ and every field along it is constant. In particular $DL_e\,L_d=0$ for all $e,d$, so the Lie brackets vanish. The flow formula gives global existence, inverses and commuting translations on each level set of the sensor. Locally, the affine orbits have the constant-rank distribution as their tangent spaces.
+\end{proof}
+We call this the flat shear. Dropping $I-P$ in the correction gives a free shear using the same training data. For general affine fields the difference between the two unit Euler edit orders equals $DL_e\,L_d-DL_d\,L_e$ exactly. In the free variant these edits need not be exact flows. We fit $\gamma$ from $\{0,.25,.5,1,2\}$ separately per fold and method by mean squared endpoint error averaged over both orders, using development wordings and targets of the next observed color. All four cells of each development rectangle belong to training colors. Both methods select .5 in medical and 1 in sport in all folds. This field is a construction. Its zero bracket cannot be used as evidence that natural semantic fields are integrable.
+
+\subsection{Controlled results}
+For the first-slot-then-second order we report mean squared Euclidean endpoint error before normalization, and exact top-one retrieval by cosine among all four test wordings of all pairs. The gap is the mean Euclidean distance between the two orders before normalization. A zero gap alone also occurs for a method returning its input unchanged.
+
+\begin{center}\small
+\begin{tabular}{lrrr rrr}
+\toprule
+&\multicolumn{3}{c}{Medical, 2,304 candidates}&\multicolumn{3}{c}{Sport, 1,024 candidates}\\
+Method & Error & Gap & Top 1 & Error & Gap & Top 1\\
+\midrule
+Input &1.0686&0&.0000&1.0334&0&.0000\\
+Target prototype &.2049&0&.2500&.2414&0&.2500\\
+Translation &.1259&0&.9994&.0744&0&1.0000\\
+Reflection &.1235&.1618&.9508&.0801&.1078&.9958\\
+Separate swap &.1298&.1760&.9504&.0868&.1368&.9928\\
+Joint swap &.1113&0&.9877&.0757&0&1.0000\\
+Polar swap &.3051&0&.8445&.1622&0&.9993\\
+Separate overwrite &.1889&.4162&.9962&.1124&.2679&1.0000\\
+Joint overwrite &.1138&0&.9996&.0807&0&1.0000\\
+Flat shear &.1075&0&.9999&.0792&0&1.0000\\
+Free shear &.1072&.0074&.9999&.0791&.0104&1.0000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The prototype $\mu+B_Ah_{i'}+B_Bk_{j'}$ ignores the source. It recovers the target pair at rank one in both domains but cannot distinguish four wordings. A joint overwrite nearly saturates exact retrieval, yet writing the old value back leaves a mean one-slot round-trip error of .1451 in medical and .1116 in sport. Joint swaps reverse to numerical precision. The flat shear reduces medical error by 14.6\% relative to translation and increases sport error by 6.5\%. The free control slightly improves both endpoint errors at the cost of order dependence. Much of the retrieval task is easy because vocabulary is explicit and wordings repeat across candidate pairs. The resulting accuracies cannot be interpreted as open-domain retrieval performance.
+
+\section{Two tests against real text}
+\subsection{A metadata conjunction task}
+For 378 of the 576 medical combinations at least one NFCorpus document carries both exact MeSH identifiers. Treat all such documents as relevant, using the Study II snapshot. Rank all 3,633 titles for each combination. These queries and relevance sets are constructed from indexing. Unindexed titles are counted as misses and clinical relevance is unknown. This task is distinct from the official benchmark. Editing starts at the first sampled source for each target. We also directly encode literal targets, which is feasible for these known terms. For each held-out target the chart uses only training cells.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Query construction & nDCG@10 & Recall@10 & MRR\\
+\midrule
+Unchanged source, wording 8 & .0023 & .0043 & .0087\\
+Literal target, wording 8 & .1394 & .1646 & .2253\\
+Translation & .1460 & .1766 & .2320\\
+Joint swap & .1388 & .1635 & .2260\\
+Joint overwrite & .1466 & .1739 & .2366\\
+Polar swap & .1158 & .1453 & .1928\\
+Mean of six literal target vectors & .1488 & .1757 & .2428\\
+Additive target prototype & .1504 & .1772 & .2442\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The prototype gains .0111 over literal wording 8. A resampling analysis that treats pairs as independent gives an interval excluding zero. However the pairs share terms. We separately resample the 24 rows and 24 columns with replacement, use product counts as weights and recompute the paired mean on nonempty cells. The central 95\% range across 5,000 such draws is $[-.0022,.0254]$. These ranges are descriptive, given the vocabulary selected by frequency and reused documents. We also strengthened the baseline after seeing the initial result. Simply concatenating both preferred names with a space scores .16425. Prototype minus bare terms is $-.01382$ with crossed range $[-.03214,.00116]$. The flat shear averages .14171 over wordings 8--11 versus .13258 for literal wording-specific queries. This is an average of four evaluations, distinct from combining vectors. A short keyword query is a strong control.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{../figures/retrieval.pdf}
+\caption{Left, held-out endpoint errors from the controlled intervention test. Right, paired differences in the indexing task. Literal and flat shear average the four held-out wordings. The six-prompt comparator averages target vectors before scoring.}
+\end{figure}
+
+\subsection{Official BEIR test queries}
+Fit the two metric constructions on all 576 medical pairs using wordings 0--5. No official relevance judgments enter the chart. Extend each metric by identity on the orthogonal complement. For the permutation-compatible metric rescale the eigenvalues on the span to have extreme geometric mean one. For strength $t$ use cosine after the transformation $x\mapsto G^{t/2}x$ applied to the original uncentered title and query vectors. This tests the metric component alone. Normalization and the choice of origin can break an affine symmetry. Full strength is $t=1$, with $t=0$ the unmodified baseline. For a second comparison select $t$ from $0,.25,.5,.75,1$ on 323 NFCorpus development queries, excluding one duplicated test string as in Study III. Freeze the choice for both collections.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+ &\multicolumn{2}{c}{NFCorpus}&\multicolumn{2}{c}{SciFact}\\
+Method & nDCG@10 & Recall@100 & nDCG@10 & Recall@100\\
+\midrule
+Cosine & .28842 & .29134 & .56442 & .86600\\
+Orthogonal spans & .28767 & .28025 & .55222 & .84533\\
+Permutation symmetry & .27962 & .26777 & .54842 & .83767\\
+Selected span strength 0 & .28842 & .29134 & .56442 & .86600\\
+Selected group strength .5 & .28668 & .28532 & .55362 & .85767\\
+\bottomrule
+\end{tabular}
+\end{center}
+We rank exhaustively on 323 NFCorpus queries against 3,633 titles and 300 SciFact queries against 5,183 titles \cite{beir}. As before, nDCG uses linear gains and log discounts with stable corpus order for ties. Selected group strength changes test nDCG by $-.00174$ $[-.00758,.00396]$ and $-.01080$ $[-.01938,-.00279]$. The intervals are paired percentile ranges from 5,000 query resamples with fixed maps. No multiple-testing correction is applied. The same benchmarks have been inspected in previous studies. On these data, enforcing a symmetry in the chart offers no ranking advantage over cosine.
+
+\paragraph{Cost.}
+All deployed document vectors here use 384 FP32 coordinates. The low-rank metric update costs $O(p(n+m))$ per embedding, with $O(p(n+m))$ shared basis storage. The subsequent exact scan costs $O(pN)$ before sorting $N$ candidates. The accompanying table records index bytes, MRR, Recall@10, skewness and maximum of top-ten occurrence counts, and sequential scan-and-sort latency for 100 precomputed queries after ten warmups. Hardware load varied and all variants use the same final scoring code. Timing differences are descriptive only. The controlled edit models are separate from this deployment comparison. For $T_0$ training wordings, storing the shear coefficients costs $O(T_0p(n+m))$. A displacement can be precomputed per label and wording. Query editing then needs $O(T_0p)$ operations.
+
+\section{Interpretation}
+The strongest obstruction here concerns the demand for one shared linear action per permutation, including every unaffected cell. Almost perfect retrieval of a known edited phrase can coexist with that obstruction. A flat field gives predictable composition on source-specific paths and can still have larger endpoint error than a noncommuting alternative. Conversely a small order discrepancy from a learned model need not reflect an intrinsic property of language. Frobenius integrability also only requires involutivity of the distribution, a weaker condition than vanishing brackets for a chosen frame.
+
+We would keep cosine for these benchmark queries. A sharper future experiment would collect independently written paraphrases with slot values implicit, test identifying the slots themselves and reserve a new collection of human judgments. Those choices would challenge the substantial lexical signal left by our templates. They would also test whether an integrable field adds value when the target cannot simply be typed.
+
+\paragraph{Provenance.}
+The repository owner proposed the geometric research direction. AI assisted with proofs, code, experiments and writing. This independent report accompanies the public source and numerical tables. U.S. National Library of Medicine PubMed indexing and MeSH 2025 data are used under their source terms. Indexing may change and NLM does not endorse the project.
+
+\begin{thebibliography}{9}\small
+\bibitem{allen} C. Allen and T. Hospedales. \href{https://proceedings.mlr.press/v97/allen19a.html}{Analogies Explained}. ICML, 2019.
+\bibitem{higgins} I. Higgins et al. \href{https://arxiv.org/abs/1812.02230}{Towards a Definition of Disentangled Representations}. 2018.
+\bibitem{li} Y.-L. Li et al. \href{https://arxiv.org/abs/2004.00587}{Symmetry and Group in Attribute-Object Compositions}. 2020.
+\bibitem{zhu} X. Zhu, C. Xu and D. Tao. \href{https://proceedings.mlr.press/v139/zhu21f.html}{Commutative Lie Group VAE for Disentanglement Learning}. ICML, 2021.
+\bibitem{beir} N. Thakur et al. \href{https://arxiv.org/abs/2104.08663}{BEIR}. NeurIPS Datasets and Benchmarks, 2021. See the parent bibliography for NFCorpus, SciFact, MeSH and the pinned MiniLM encoder.
+\end{thebibliography}
+\end{document}

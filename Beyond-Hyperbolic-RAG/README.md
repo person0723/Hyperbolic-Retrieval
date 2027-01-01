@@ -6,6 +6,12 @@
 
 The research question and initial geometric directions came from the repository owner. AI assisted with the literature review, derivations, implementation, experiments and writing. This is an independent research report. It has no claimed publication status or institutional affiliation.
 
+## Study IV · Can two semantic edits commute?
+
+[Paper](edits/paper/main.pdf) · [Methods and reproduction](edits/README.md) · [Measurements](edits/results/)
+
+Independent vocabulary permutations place an exact dimension requirement on interactions. A 24 × 24 grid needs 529 dimensions for the interaction alone. We derive the approximation cost, construct reversible edits with vanishing Lie brackets and test 9,984 controlled prompts. The new edits reduce medical endpoint error but lose to simple translation on sport. Enforcing exact metric symmetry does not improve official retrieval over cosine.
+
 ## Study III · When can semantic transport be trusted?
 
 [Paper](transport/paper/main.pdf) · [Methods, figures and reproduction](transport/README.md) · [Numerical results](transport/results/)
