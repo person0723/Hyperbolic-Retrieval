@@ -1,0 +1,563 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Exact top-h calibration along hyperbolic geodesics}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\tp}{^{\mathsf T}}
+\newcommand{\one}{\mathbf 1}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{\bfseries Exact top-$h$ calibration along hyperbolic geodesics\\[3pt]
+\large Query adaptation with a frozen Lorentz index}
+\author{}
+\date{Supplement to \emph{Low-rank Lorentz Gram approximation}\\1 January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fix compressed documents. Suppose each query may move along a
+prescribed geodesic segment, using a single shared parameter.
+For any given document, membership in the first $h$ positions has
+at most $h$ connected components along that segment, independently
+of the number of documents. This bound is sharp. It gives an exact
+calibration algorithm for mean neighbourhood overlap, including
+isolated ties, and a uniform generalization bound. We compare
+a shared Klein coefficient with a shared fraction of arc length.
+Near the ideal boundary, a third rule bounds absolute displacement and reduces losses under radial distribution shift. We also test
+whether the geometry of a document collection suffices to select a
+useful coefficient without independent calibration queries.
+\end{abstract}
+
+\section{A fixed index changes the question}
+Suppose $X=(t,V)$ contains high-dimensional documents and $Y=(s,Z)$
+their compressed versions. We store future unit hyperboloid rows,
+with positive time convention and curvature $-1$. For a high-dimensional
+query $q$ let $u=q_{\rm space}/q_0$ be its Klein coordinate. Write
+$T(q)$ for its original top-$h$ set. The goal is the fraction of $T(q)$
+retained under compression, with ties broken by document index.
+This measures geometric neighbourhood preservation. It requires
+no semantic relevance annotations.
+
+The earlier note studied direct weighted strain minimization and an
+exact constrained least-squares insertion rule. Its exploratory
+weight $w_i=t_i^{-2}$ worked well on several synthetic generators.
+A large-radius query can have a very different optimum. We now
+allow a new query to choose a point on a geodesic while keeping
+every document unchanged. Varying the power in the
+related AHP experiment \cite{ahp} changes the stored document geometry
+and leads to a different family of score functions.
+
+\paragraph{Prior ideas.}
+The affine representation below is the classical Klein construction
+for hyperbolic Voronoi diagrams \cite{vor}. The ordering of lines
+relates to levels of arrangements \cite{level}. Searching breakpoints
+of a discrete empirical objective has a substantial history, including
+minimum error rate training \cite{och}. Score-dependent weighting
+also appears in inner-product quantization \cite{guo}. We give a
+self-contained derivation for a marked subset of $h$ documents,
+including the size of the required event list, the two parameterizations
+and the implications for held-out performance. No priority claim is made.
+
+\section{Two parameterizations of one geodesic}
+For $\norm w<1$, put $Q(w)=(1,w)/\sqrt{1-\norm w^2}$. Ranking by
+distance to $Y_i$ is identical to ascending order of
+\[
+ g_i(w)=\cosh d(Q(w),Y_i)/Q(w)_0=s_i-Z_i w .
+\]
+For each query choose two Klein coordinates $a,b$ by any rules fixed
+before calibration. On $w_\alpha=(1-\alpha)a+\alpha b$, the scores
+are affine. This segment is a hyperbolic geodesic as a point set.
+
+\begin{proposition}[Change of parameter]
+Write $T=Q(a)_0$, $S=Q(b)_0$ and $D=d(Q(a),Q(b))>0$. At fraction
+$f$ of arc length the Klein coefficient is
+\[
+ \alpha(f)=\frac{S\sinh(fD)}
+ {T\sinh((1-f)D)+S\sinh(fD)}.
+\]
+The inverse, with $A=(1-\alpha)/T$ and $B=\alpha/S$, is
+\[
+ f(\alpha)=\frac{1}{2D}\log\frac{A+B e^D}{A+B e^{-D}} .
+\]
+\end{proposition}
+\begin{proof}
+In the Lorentz plane of the two points take coordinates
+$Q(a)=(1,0)$ and $Q(b)=(\cosh D,\sinh D)$. The point at distance
+$fD$ is the linear combination with coefficients $\sinh((1-f)D)/
+\sinh D$ and $\sinh(fD)/\sinh D$. Returning to the original frame
+and dividing by time gives the first formula. The vector
+$A Q(a)+B Q(b)$ spans the desired ray. Taking the ratio of its
+two light-cone coordinates in the adapted plane gives the second.
+Both changes are strictly increasing. Coincident endpoints give a
+constant path.
+\end{proof}
+
+\paragraph{A singular scale.}
+If $T\to\infty$ and $b$ stays in a compact subball, then
+$\cosh D=TS(1-a\tp b)$ implies $D=\log T+O(1)$. For any fixed
+$0<f<1$,
+\[
+ \frac{\alpha(f)}{1-\alpha(f)}
+   =\frac ST\frac{\sinh(fD)}{\sinh((1-f)D)}
+   =\Theta\big(T^{-2(1-f)}\big).
+\]
+Thus a tiny affine motion can represent a substantial fraction of
+hyperbolic length. This asymptotic requires the second endpoint to
+stay away from the boundary. There is no claim that it estimates the
+optimal coefficient. Across queries, $T,S,D$ vary, so sharing $f$
+or sharing $\alpha$ yields two different statistical models.
+
+\section{A sharp interval bound}
+\begin{theorem}\label{th:interval}
+For a fixed candidate $i$, the subset of $[0,1]$ on which $i$ has
+rank at most $h$ is a union of at most $h$ intervals. Endpoints can
+be open or closed and singleton intervals are allowed. This holds
+for either parameterization and for any fixed priority order.
+The bound is attained in $\HH^2$.
+\end{theorem}
+\begin{proof}
+For each other candidate, the score difference from $i$ is affine
+in $\alpha$. Its strict precedence under the priority rule is
+permanent, absent, an initial interval, or a terminal interval.
+Identical lines are resolved once. Let $c$ be the permanent count,
+$L$ the number of still active initial intervals, and $R$ the
+number of active terminal intervals. Membership is
+\[
+ c+L+R<h .
+\]
+Since $L$ decreases and $R$ increases, after the first entry there
+can be at most $h-1-c$ further entries. Each re-entry needs at least
+one remaining initial interval to end. This argument counts the
+state at a tie separately from both sides, even if many lines meet.
+The monotone change of parameter preserves the interval count.
+
+For sharpness put the marked score at $M$ and let $h-1$ competitors
+start below it. At $2h-2$ distinct interior times alternate a new
+competitor crossing from above to below and an initial competitor
+crossing from below to above. The number ahead alternates between
+$h-1$ and $h$. This gives $h$ components. To realize all these
+lines use the Klein ray $(\alpha/2,0)$. For a score $M+A+B\alpha$
+choose a document with time $M+A$ and spatial coordinates
+$(-2B,\sqrt{(M+A)^2-1-4B^2})$. A sufficiently large common $M$
+makes every document feasible.
+\end{proof}
+
+\subsection{An exact finite-sample optimizer}
+For each of $m$ calibration queries mark its $h$ original neighbours.
+A candidate contributes one when it lies in the compressed top $h$.
+Given a marked line, compare all $n$ lines at the two endpoints.
+When precedence changes, its switching coefficient is
+$d_0/(d_0-d_1)$ for endpoint score differences $d_0,d_1$.
+A jump precedes evaluation of the tie if the new relation wins the
+tie, and follows evaluation otherwise. Process equal events of the
+same phase simultaneously.
+
+If $c\ge h$, discard the line. Otherwise put $r=h-c$. It suffices
+to retain the latest $r$ departures and earliest $r$ arrivals,
+ordered by time and phase. At every state these counts equal
+$\min(L,r)$ and $\min(R,r)$, which leave the membership test unchanged.
+A partial selection suffices. Convert event times for arc-length
+calibration \emph{before} combining queries. Sort membership changes
+from all marked lines and sweep the integer hit count. Evaluate both
+the tie state and each intervening open cell. The implementation
+prefers a midpoint of the widest maximizing open cell, then the
+smaller parameter. An isolated maximizing tie is returned if needed.
+
+For one path family the number of retained changes is at most
+$2mh^2$. The post-score work using linear selection is
+\[
+ O\big(mhn+mh^2\log(2mh)\big).
+\]
+A streaming implementation needs $O(n+mh^2)$ working storage beyond
+the index and maps. The reference code batches $m$ rows, using
+$O(mn+mh^2)$ storage, and stable sorting for the original target
+lists adds $O(mn\log n)$. At fixed $h$ there is no need to enumerate
+all pairs of documents. All exact optimization claims are in real
+arithmetic. Float64 nearly coincident crossings can merge or change
+order. We test integer score lines against rational exhaustive search.
+
+\section{What calibration can guarantee}
+For each fixed family let $F_\theta(q)\in[0,1]$ be retained fraction.
+Its total variation in the scalar parameter is at most $2h$, by
+Theorem~\ref{th:interval}, since it averages $h$ indicators. This
+also yields a distribution-free guarantee independent of $n$.
+
+\begin{theorem}[Fixed index, independent calibration]
+Condition on the index and $J$ predetermined families. For $m$
+independent identically distributed calibration queries put
+$R=\mathbb E F$, $\widehat R=m^{-1}\sum_i F(q_i)$. With probability
+at least $1-\delta$, uniformly over families and parameters,
+\[
+ |R-\widehat R|\le
+ 2\sqrt{\frac{2\log(2J(1+2mh^2))}{m}}
+ +\sqrt{\frac{\log(1/\delta)}{2m}} .
+\]
+The excess population loss of empirical maximization relative to the
+best family and parameter is at most twice the right side.
+\end{theorem}
+\begin{proof}
+On a fixed sample, each query's marked indicators change at most
+$2h^2$ times in total. Thus at most $J(1+2mh^2)$ distinct evaluation
+vectors occur, counting tie states. For independent random signs,
+the signed mean on a fixed vector has moment generating function
+bounded by $\exp(\lambda^2/(2m))$ using $\cosh x\le e^{x^2/2}$.
+Taking the maximum over both signs of all vectors, applying the
+log-sum-exp inequality and optimizing $\lambda$ gives the first
+square root without the factor two. Introducing an independent ghost
+sample, exchanging paired observations by random signs and using
+the triangle inequality gives the factor two for expected uniform
+deviation. Changing a query changes that supremum by at most $1/m$,
+so bounded differences gives the last term. Comparing an empirical
+maximizer to a population maximizer, or an approximating sequence,
+proves the last statement.
+\end{proof}
+
+The constants are too large for certification at our sample sizes.
+The theorem does not apply to reusing documents as calibration
+queries or to a random partition of one fixed graph as if it were
+independent population sampling.
+
+\paragraph{Why documents alone cannot choose a universal optimum.}
+In $\HH^2$ take two documents of radii $0.5,1.5$ in directions
+$(1,0),(0.6,0.8)$. Project both onto the positive real geodesic
+with their original radii. Queries of radius $1.6$ in directions
+$(0.6,\pm0.8)$ have opposite original winners by the cosine law.
+Both normalized projections give the same positive output at radius
+$1.6$. Move either query toward zero. The winner changes at radius
+$1$. The two point-mass query laws have disjoint optimal regions
+for a common radial coefficient. Any deterministic document-only
+choice loses one of the two cases. This obstruction concerns this
+family and these query laws. It does not exclude richer query maps.
+
+\section{Endpoints derived from the document matrix}
+In this experiment documents retain their radii, $s=t$. Use
+the top $k$ right singular directions $P$ of the matrix of
+unit spatial directions, without centering. The compressed spatial
+rows are $z_i=\norm{v_i}P\tp v_i/\norm{P\tp v_i}$. We use column
+vectors for individual points. The first endpoint is PCA-RAP in
+the Klein ball,
+\[
+ a(u)=\norm u\,P\tp u/\norm{P\tp u}.
+\]
+Zero projected directions use a fixed basis vector. The second
+endpoint allows the radius to decrease.
+
+\subsection{A centered regression and what it optimizes}
+For weights $\omega_i>0$ summing to one let $C=I-\one\omega\tp$
+and $W=\operatorname{diag}(\sqrt{\omega_i})$. A query-specific
+constant added to every document score does not affect ranking.
+Accordingly minimize
+\[
+ \min_{B\in\R^{k\times d}}\norm{WC(V-ZB)}_F^2 .
+\]
+If $E=V-ZB$, expanding around the weighted mean gives
+\[
+ \norm{WCE}_F^2=
+ \tfrac12\sum_{i,j}\omega_i\omega_j\norm{E_i-E_j}^2 .
+\]
+For an isotropic query law with second moment $\sigma^2 I$, multiplying
+by $\sigma^2$ gives the expected half weighted mean squared error
+in pairwise score differences. A minimum-norm solution is
+$B=(WCZ)^\dagger WCV$. In fact the same $B$ minimizes
+$\norm{WC(Vu-ZBu)}^2$ for every $u$ simultaneously by the normal
+equations. The prediction $Bu$ may fall outside the ball. We use
+\[
+ b(u)=Bu\min\{1,\norm u/\norm{Bu}\}
+\]
+with zero mapped to zero. The cap ensures feasibility. It is a
+Euclidean radial projection and in general loses least-squares
+optimality under the design metric. The interpolation is always
+feasible by convexity. Precomputing the regression uses
+$O(ndk+nk^2)$ work for a tall design. Both endpoints then use
+$O(dk)$ operations and no online access to the original document
+matrix. The index search itself is separate.
+
+\paragraph{Document-derived weights.}
+Use up to 256 shuffled documents as proxy queries with self excluded.
+Let $c_i$ count appearances of row $i$ in their original top ten.
+We use $\omega_i\propto(c_i+1)/\norm{v_i}^2$, flooring the denominator
+at $10^{-15}$. This is weighted centered regression in which an error
+of one spatial norm has cost proportional to the smoothed count.
+For unit-direction errors the division compensates the
+$\sinh^2 r_i$ factor. The count is a heuristic for relevance to
+neighbourhoods. It carries no optimality claim for recall. For
+comparison we use $\omega_i\propto t_i^{-4}$, matching squared
+weights from the first note, and the radial endpoint $10^{-5}a$.
+Counting exposures takes $O(And)$ score work for $A$ anchors,
+plus top-list selection. The implementation uses full sorts.
+
+\section{Experimental design}
+Each case has 20 paired splits (seeds 1000--1019). The frozen
+Poincar\'e coordinates come from the Gensim test vector file and
+the HoroPCA repository \cite{data}. We convert a ball norm $r$ to
+hyperbolic length $2\operatorname{artanh} r$ after promoting coordinates
+to double precision. All vectors were distinct. We split rows of
+pre-existing embeddings. There is no claim of unseen vertices during
+their original representation learning.
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Collection & Dimension & Docs & Calibration & Test & Max radius\\
+\midrule
+mammal & $10\to5$ &709&128&345&8.55\\
+bio-diseasome & $50\to12$ &309&103&104&7.44\\
+ca-CSphd & $50\to12$ &615&128&282&12.21\\
+phylo-tree & $50\to12$ &206&68&70&12.21\\
+Each synthetic case & $32\to8$ &128&64&64&varies\\
+\bottomrule
+\end{tabular}
+\end{center}
+Nine synthetic generators reuse the original definitions, generating
+256 points before reshuffling. In the constant-radius control a
+common radius is assigned before partitioning. Flat and curved use
+curvature $-0.25$ and $-4$ respectively. The primary comparison
+uses a common affine coefficient on the segment from PCA-RAP to
+exposure regression, denoted Cal. This procedure was developed
+after pilots on separate seeds. The arc variant changes only the
+shared clock. A grid checks nine equally spaced affine coefficients
+and takes the first maximum. Self uses the first $m$ documents as
+proxy calibration queries with self excluded, where $m$ matches
+the external calibration size. Self reuses the fitted data and only
+its held-out score is evidence for transfer.
+
+All calibrated paths optimize overlap at ten. We record overlap at
+five independently. The baseline AHP uses the leading $k-1$ right
+singular directions of the uncentered Klein document matrix and
+one residual-length coordinate with zero query component
+\cite{ahp}. PCA-RAP and AHP use different document indexes. Gaussian
+RAP uses one independent matrix per split. Sphere uses the earlier
+$t_i^{-2}$ fixed-radius insertion rule. These scores measure original
+neighbour recovery under exhaustive ranking, without semantic labels
+or a generation stage. The previous paper's three-seed table and
+these experiments have different partitions and cutoffs.
+
+\section{Results}
+\begin{table}[ht]
+\centering\small
+\caption{Held-out top-ten overlap in percent. Raw is capped exposure
+regression. Cal and Self use the same two endpoints. Means over splits.}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & RAP & AHP & PCA & Sphere & Raw & Cal & Self\\
+\midrule
+mammal &60.80&71.77&72.18&69.64&73.96&75.56&75.63\\
+bio-diseasome &80.75&78.54&87.53&68.77&74.39&87.55&87.55\\
+ca-CSphd &81.71&53.50&82.96&55.45&49.26&84.38&84.38\\
+phylo-tree &92.96&51.16&96.95&43.69&49.85&96.89&96.95\\
+\midrule
+Frozen mean &79.05&63.74&84.90&59.39&61.87&86.10&86.13\\
+\midrule
+Varied &49.02&75.31&58.24&62.30&80.74&80.54&80.59\\
+Fixed &24.63&34.01&36.38&34.80&36.38&36.42&36.38\\
+Clusters &74.41&93.11&72.05&84.92&93.20&93.10&93.07\\
+Anisotropic &57.34&87.62&84.27&85.66&89.89&89.79&89.88\\
+Bimodal &34.71&41.65&46.85&44.55&51.35&51.28&50.82\\
+Flat &37.82&64.78&48.05&48.80&72.69&72.55&72.60\\
+Curved &65.90&85.24&72.23&79.18&88.02&87.84&87.97\\
+Balanced &70.57&84.51&72.54&78.50&86.83&87.91&87.95\\
+Unbalanced &47.68&73.64&62.50&58.22&68.13&69.49&69.36\\
+\midrule
+Synthetic mean &51.34&71.10&61.46&64.10&74.14&74.32&74.29\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The failure is informative.}
+On phylo-tree, regression alone drops from the direct projection's
+96.95 to 49.85 percent. Weighted sphere insertion falls even further.
+Calibrating essentially returns to the direct endpoint. On varied
+synthetic data the same regression already reaches 80.74 percent
+and interpolation gives 80.54 percent. AHP exceeds Cal on the
+unbalanced tree by 4.15 points. These reversals preclude a general
+recommendation to discard radius information.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../figures/query.pdf}
+\caption{Fixed PCA-RAP documents. Shading marks the four frozen
+collections. Right panel shows paired 95 percent $t$ intervals
+over randomized splits of each collection. These describe split
+variability conditional on the dataset, without multiplicity adjustment.}
+\end{figure}
+
+\paragraph{Where the gain comes from.}
+The Cal minus PCA differences in percentage points were
+$3.38\pm0.74$ on mammal, $0.02\pm0.13$ on bio-diseasome,
+$1.43\pm0.27$ on ca-CSphd and $-0.06\pm0.17$ on phylo-tree.
+Replacing exposure weights with $t_i^{-4}$ \emph{in the same
+calibrated regression} actually gives 86.12 percent on average over
+the four collections. The exposure model gives 86.10. Thus the
+experiment does not support attributing the real-data improvement
+to the exposure formula. On the nine synthetic cases the respective
+values are 73.56 and 74.32 percent.
+
+\paragraph{Exact search and scale.}
+The exact affine sweep improved calibration over the grid in
+196 of 260 trials and never reduced it. The grid obtained 85.77
+percent on the four frozen collections, with almost the entire
+test difference concentrated in ca-CSphd. There the median
+selected coefficient was $7.72\times10^{-6}$ and the grid reverted
+to direct projection on average. On mammal the grid slightly
+outperformed exact search on test queries. The arc-length variant
+averaged 85.98 percent on frozen embeddings and 74.27 on simulated
+data. The parameters in the following table were fitted separately.
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & Median $\alpha$ & Median $f$ & Grid R@10 & Arc R@10\\
+\midrule
+mammal &0.5735&0.9456&75.69&75.62\\
+bio-diseasome &0.0132&0.1303&87.48&87.61\\
+ca-CSphd &$7.72\cdot 10^{-6}$&0.1794&82.96&83.84\\
+phylo-tree &$1.28\cdot 10^{-6}$&0.0132&96.95&96.86\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Checks and limitations.}
+No isolated optimum was selected in the main trials. Re-evaluating
+the selected parameters reproduced the calibration scores to
+$10^{-9}$. Tests include 180 small random integer instances with
+independent enumeration using rational arithmetic and a constructed
+isolated optimum. The reference implementation uses ordinary
+floating-point scores. Near-boundary sensitivity remains important
+for lower precision. The observed similarity between Self and Cal
+assumes that documents stand in reasonably well for queries. A
+question corpus and a passage corpus can violate that premise. Frozen
+network vectors cannot establish RAG relevance. We next examine one controlled shift. Transfer to independent
+query collections remains open.
+
+\clearpage
+\section{A displacement budget for changes in query radius}
+The preceding comparison averages over random splits. What if calibration
+queries lie near the origin and future queries lie near the boundary?
+A common affine coefficient then permits very different distances
+travelled. We derive a third parameterization to control this effect.
+
+\begin{proposition}[Uniform displacement control]
+Let $0\le\theta\le1$, $\rho=(S/T)e^{-D}$, and use the affine coefficient
+\[
+ \alpha_\theta=\frac{\rho\theta}{1-\theta+\rho\theta}.
+\]
+Along the same geodesic, displacement from $Q(a)$ is exactly
+\[
+ \ell_\theta=-\tfrac12\log(1-\theta+\theta e^{-2D})
+ \ \le\ \min\{D,L\},\qquad L=-\tfrac12\log(1-\theta).
+\]
+Here $L=+\infty$ at $\theta=1$. For each fixed finite $L$ the bound
+$\ell_\theta\le L$ is sharp as $D\to\infty$.
+\end{proposition}
+\begin{proof}
+In Proposition 2.1, $B/A=e^{-D}\theta/(1-\theta)$. Substitution
+gives the equality, with endpoints by continuity. The argument
+of the logarithm is at least both $1-\theta$ and $e^{-2D}$. Taking
+$D\to\infty$ proves sharpness. For $a=b$ the displacement is zero.
+\end{proof}
+The same event algorithm applies because the inverse
+$\theta=\alpha/(\alpha+(1-\alpha)\rho)$ is increasing. The resulting
+point is intrinsic given its endpoints and $\theta$, since $\ell_\theta$
+depends only on $D$ and $\theta$. Near the boundary with $b$ in a compact
+subball, every fixed interior $\theta$ gives $\alpha_\theta=\Theta(T^{-2})$.
+
+\paragraph{A deterministic safeguard.}
+Let $d_1\le\cdots\le d_n$ denote the sorted distances from $Q(a)$
+to compressed documents. Fix $1\le j\le\min(h,n-h)$. If
+\[
+ d_{h+j}-d_{h-j+1}>2L,
+\]
+at most $j-1$ of its top $h$ documents can leave the list. Indeed,
+losing $j$ requires an entrant originally ranked at least $h+j$
+to beat a departing document originally ranked at most $h-j+1$.
+Each distance changes by at most $L$, by the triangle inequality.
+Hence recall against \emph{any} reference set of size $h$ decreases
+by at most $(j-1)/h$. This is conditional on the observed gap.
+Fitting $\theta$ freely does not enforce the gap condition. To impose
+a common budget $L_0$, restrict the search to
+$[0,1-e^{-2L_0}]$. This argument compares with the compressed baseline,
+which can itself have poor overlap with the original list.
+
+\paragraph{An extreme case in one dimension.}
+Take a query at radius $R$ on a ray, let $b=0$ and use the original
+ray as its compressed copy. Place $h$ distinct documents in
+$[R,R+\varepsilon]$ and $h$ in $[R-c-\varepsilon,R-c]$ with
+$c>2L+\varepsilon$. Here $L$ is any prescribed finite budget.
+The initial list consists of the first cluster. Any budgeted motion
+preserves that entire list by the safeguard. Yet every fixed
+$\alpha\in(0,1]$ places the query at radius
+$\operatorname{artanh}((1-\alpha)\tanh R)\le
+\operatorname{artanh}(1-\alpha)$. For sufficiently large $R$ both
+clusters lie beyond this query and overlap is zero. A fixed positive
+fraction $f$ of arc length fails too, since it moves the query by
+$fR$. This example concerns robustness to motion on a prescribed
+segment. It does not force an empirical optimizer to choose positive
+motion.
+
+\subsection{Stress test with separated radial bands}
+For each frozen collection retain the same document split and
+pool the other $N$ rows. Order the pool by radius, discard the middle
+row for odd $N$, and shuffle each half separately. Within each half
+use the first $m'=\min(128,\lfloor N/4\rfloor)$ rows to calibrate and
+the next $m'$ to test. This construction conditions on ranks in a
+finite pool. The held-out rows do not fit either map or coefficient.
+Self uses the first $m'$ documents. Both clocks use the same
+endpoints and the same rule for selecting among optimal cells in
+their respective coordinates.
+
+The first 20 splits exposed a failure, motivating the budget rule.
+On phylo-tree, fitting the affine coefficient on inner queries
+and testing on outer ones gave 45.63 percent, compared with 96.03
+for PCA and 95.91 for the subsequent budget fit. The median inner
+affine coefficient was $2.81\cdot10^{-3}$, versus $7.33\cdot10^{-7}$
+for outer calibration. A benign inner motion can be excessive in the
+outer band. For confirmation we repeated the protocol with new
+seeds 2000--2019 on the same four files.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Outer test & PCA & Self & Inner $\alpha$ & Inner $\theta$
+ & Outer $\alpha$ & Outer $\theta$\\
+\midrule
+mammal &76.03&79.64&79.48&79.30&79.55&79.48\\
+bio-diseasome &90.90&90.36&85.57&90.55&90.82&90.86\\
+ca-CSphd &80.60&83.35&69.58&81.17&83.42&81.70\\
+phylo-tree &96.00&95.91&39.12&95.79&96.13&95.91\\
+\midrule
+Mean &85.88&87.32&68.44&86.70&87.48&86.99\\
+\bottomrule
+\end{tabular}
+\end{center}
+Entries are top-ten overlap percentages on the new splits. Inner
+and Outer name the calibration band. The budget largely removed
+the cross-band collapse, with a small cost on mammal. Self remained
+competitive. With outer calibration the affine method performed
+better on average. Reversing the shift, outer affine calibration
+on inner test queries reached 74.02, 84.65, 86.28 and 97.54 percent
+in table order. Both directions are recorded in
+\texttt{results/query/shift.csv}. These are sensitivity experiments
+on the same embeddings. The radial bands also differ in directions
+and local density, so the comparison does not identify the causal
+effect of radius alone.
+
+\begin{thebibliography}{9}\small
+\bibitem{vor} F. Nielsen and R. Nock.
+\href{https://www.lix.polytechnique.fr/~nielsen/VisualizingHyperbolicVoronoi-2014.pdf}{Visualizing hyperbolic Voronoi diagrams}.
+\bibitem{level} M.-K. Chiu et al.
+\href{https://arxiv.org/abs/1911.02408}{On the Average Complexity of the $k$-Level}.
+\bibitem{och} F. J. Och.
+\href{https://aclanthology.org/P03-1021/}{Minimum Error Rate Training in Statistical Machine Translation}. ACL 2003.
+\bibitem{guo} R. Guo et al.
+\href{https://proceedings.mlr.press/v119/guo20h.html}{Accelerating Large-Scale Inference with Anisotropic Vector Quantization}. ICML 2020.
+\bibitem{ahp} \href{https://github.com/person0723/hyperbolic-ahp}{Companion AHP research repository}. See also the symmetric RAP power family and exponent experiments.
+\bibitem{data} \href{https://github.com/HazyResearch/HoroPCA}{HoroPCA data repository}
+and \href{https://github.com/piskvorky/gensim}{Gensim test data}.
+Source paths and checksums are recorded in \texttt{experiments/real.py}.
+\end{thebibliography}
+\end{document}

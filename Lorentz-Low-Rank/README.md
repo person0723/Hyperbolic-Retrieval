@@ -6,6 +6,8 @@
 
 The project began with the repository owner's research idea of direct Lorentz Gram approximation. AI assisted with literature review, derivations, code, experiments and writing. This is a computational research note. The results have not been independently peer reviewed. No claim of publication, affiliation or priority is made.
 
+**Follow-up study** · [Exact top-h calibration along hyperbolic geodesics](paper/query.pdf) · [Findings and reproduction](#frozen-index-query-calibration)
+
 ## Mathematical results
 
 Let the input be a matrix of future unit hyperboloid points. In the positive-time convention the compression objective is
@@ -39,9 +41,48 @@ The ranking loss helps a fixed collection considerably. For queries, a second ex
 
 ![Training versus queries and paired changes for frozen PCA-RAP documents](figures/retrieval.png)
 
-## Reproduction
+## Frozen-index query calibration
 
-Run from the repository root. The tested environment used Python 3.12.16 and the pinned packages. No GPU or external data downloads are required after installation. POSIX shell example follows.
+[Supplement (PDF)](paper/query.pdf) · [LaTeX](paper/query.tex) · [Algorithm](src/chords.py) · [Paired results](results/query/comparison.csv) · [Radius shift](results/query/shift.csv)
+
+**A sharp bound for top lists.** Move a query along a prescribed geodesic. In Klein coordinates, each document score is affine along the chord. Any one document can belong to the top $h$ on at most $h$ intervals, including singleton ties. The bound is attained in the hyperbolic plane. For $m$ calibration queries this leaves at most $2mh^2$ changes to sweep for the exact best shared coefficient in real arithmetic. Scanning the index still costs work linear in the document count for fixed $m,h$ after scoring. Applying the fitted map to a new query takes $O(dk)$ before retrieval.
+
+**Which endpoint to use?** We kept PCA-RAP documents fixed and interpolated between the direct query and a capped, centered regression of high-dimensional score differences. The target is overlap with the original ten neighbours on held-out queries. The four frozen Poincaré files and nine synthetic cases each use 20 splits with seeds 1000–1019, separate from the main paper.
+
+| Frozen vectors | Direct PCA-RAP | Regression alone | Calibrated | Document proxies |
+|---|---:|---:|---:|---:|
+| mammal | 72.18% | 73.96% | 75.56% | 75.63% |
+| bio-diseasome | 87.53% | 74.39% | 87.55% | 87.55% |
+| ca-CSphd | 82.96% | 49.26% | 84.38% | 84.38% |
+| phylo-tree | 96.95% | 49.85% | 96.89% | 96.95% |
+| Equal-weight mean | 84.90% | 61.87% | 86.10% | 86.13% |
+
+Using fixed power weights in the same calibrated regression gave 86.12%. The evidence supports calibration on these data, with no clear advantage for the proposed exposure weights. Document proxies exclude self matches. Splits hold out rows during compression only. Recovery of geometric neighbours does not measure semantic relevance or generation quality.
+
+![Query recovery and paired split intervals](figures/query.png)
+
+**A failure under radial shift.** In a follow-up test we calibrated on the inner half and evaluated on disjoint outer queries. A common affine coefficient can move a near-boundary query arbitrarily far. Section 8 derives a reparameterization with a uniform hyperbolic displacement bound and a list-stability certificate. On fresh splits of the same four files (seeds 2000–2019), mean outer overlap was 68.44% with the shared affine coefficient, 86.70% with the displacement budget, 85.88% with direct projection and 87.32% with document proxies. The budget mitigates the failure. It offers no unconditional improvement over a well-matched calibration set.
+
+### Reproduce the supplement
+
+Use the environment below and run from the repository root. The first run downloads [four verified files](experiments/real.py) from the Gensim and HoroPCA GitHub repositories to `../data`. All files in the cache are checked against SHA-256 digests. For an offline smoke test, run `python -m experiments.chords --cases varied --count 1 --out /tmp/chord-check`. The full commands regenerate the supplemental outputs in place.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m unittest discover -s tests -v
+python -m experiments.chords
+python -m experiments.arc
+python -m experiments.grid
+python -m experiments.shift
+python -m experiments.report_query
+(cd paper && pdflatex -halt-on-error query.tex && pdflatex -halt-on-error query.tex)
+```
+
+Each case CSV has separate calibration and held-out scores. The `seconds` column covers the event sweep including event generation, excluding map fitting and endpoint scoring. In `shift.csv`, band identifies test rows, source names the calibration group or baseline, and parameter stores the affine coefficient or the budget parameter for sources ending in `-budget`.
+
+## Reproduction of the main study
+
+Run from the repository root. The tested environment used Python 3.12.16 and the pinned packages. The main study needs no GPU or external data downloads after installation. POSIX shell example follows.
 
 ```bash
 python -m venv .venv

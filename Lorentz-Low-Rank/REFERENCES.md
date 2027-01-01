@@ -26,3 +26,12 @@ Literature search through 1 January 2027. The links below identify the versions 
 ## Real network provenance
 
 NetworkX built-ins [karate_club_graph](https://networkx.org/documentation/stable/reference/generated/networkx.generators.social.karate_club_graph.html) and [les_miserables_graph](https://networkx.org/documentation/stable/reference/generated/networkx.generators.social.les_miserables_graph.html). We use unweighted shortest paths and fit the high-dimensional source embeddings locally. The repository distributes code and aggregate measurements. No pretrained vectors, private corpora or external graph files are bundled.
+
+## Query calibration supplement
+
+- Frank Nielsen and Richard Nock. [Visualizing hyperbolic Voronoi diagrams](https://www.lix.polytechnique.fr/~nielsen/VisualizingHyperbolicVoronoi-2014.pdf). Affine comparisons in the Klein model underpin the segment algorithm.
+- Man-Kwun Chiu et al. [On the Average Complexity of the k-Level](https://arxiv.org/abs/1911.02408). Background on levels in arrangements. We count transitions of a prescribed set of lines for a fixed query.
+- Franz Josef Och. [Minimum Error Rate Training in Statistical Machine Translation](https://aclanthology.org/P03-1021/). ACL 2003. An earlier breakpoint approach to optimizing evaluation metrics over affine scores.
+- Ruiqi Guo et al. [Accelerating Large-Scale Inference with Anisotropic Vector Quantization](https://proceedings.mlr.press/v119/guo20h.html). ICML 2020. Score-aware loss design for inner-product search.
+- [Companion AHP project](https://github.com/person0723/hyperbolic-ahp) and [exponent study](https://github.com/person0723/hyperbolic-ahp/tree/main/symmetric-rap/exponent). Related asymmetric residual construction and continuous compensation. Here the compressed documents stay fixed while the query travels along a prescribed geodesic.
+- [Gensim test vectors](https://github.com/piskvorky/gensim/blob/develop/gensim/test/test_data/poincare_vectors.bin) and [HoroPCA embeddings](https://github.com/HazyResearch/HoroPCA/tree/main/data/embeddings). The supplement partitions rows of these released files. Exact filenames and SHA-256 checks are in [experiments/real.py](experiments/real.py). External vectors are downloaded separately.
