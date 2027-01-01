@@ -6,7 +6,38 @@
 
 The research question and initial geometric directions came from the repository owner. AI assisted with the literature review, derivations, implementation, experiments and writing. This is an independent research report. It has no claimed publication status or institutional affiliation.
 
-## Main result
+## Study II · Can semantic roles identify a product geometry?
+
+[Read the follow-up paper](paper/axes.pdf) · [LaTeX](paper/axes.tex) · [Results and reproduction guide](results/facets/README.md) · [Model](src/facets.py)
+
+A title about diabetes and cholesterol can have a neighbour about the same disease or about the same substance. We link NFCorpus to PubMed indexing and use two MeSH branches to ask whether these relations can be separated, whether they have distinct hierarchies and whether the distinction helps retrieval.
+
+**The roles are reproducibly distinguishable and partly shared.** Across 20 splits into disjoint title groups, unconstrained rank-32 subspaces overlap by 0.653 within a branch versus 0.464 across branches. The excess drops from 0.189 to 0.003 after permuting document metadata. We measure overlap by mean squared cosine of principal angles. Forcing the fitted projectors to be orthogonal would hide this distinction.
+
+| Evidence | Observation | Interpretation |
+|---|---|---|
+| Partitioning 273 descriptors with the two branch labels hidden | Oriented ROC area 0.549 from co-indexing and 0.968 from PC1 of frozen preferred names | Expert terminology and encoder priors matter. The restricted vocabulary is known. |
+| Which attribute does a neighbour share? | On 694 held-out anchors with a previously unseen pair, tree concordance is 0.789 and flat identifiers score 0.799 | The exact relation is readable with little need for tree paths. |
+| Shared ancestry without exact matches | Tree 0.570, flat 0.560, shuffled paths 0.560 on 1,323 anchors | Evidence for extra hierarchy information is modest. |
+| Crossed disease and chemical labels | Estimated interaction fraction falls from 0.251 to 0.084 after a within-cell variance adjustment on 8,047 overlapping rectangles | Within-cell variation can mimic interaction. The correction relies on sampling assumptions. |
+
+![Semantic comparisons and paired retrieval effects](figures/roles.png)
+
+**Retrieval still favors a shared angular representation in this experiment.** At 64 stored coordinates a variable-radius product beats single hyperbolic distance on the same projected titles, yet trails cosine on both collections. We then allowed 0, 16, 32, 48 or 64 shared coordinates. Every tested scoring family chose all 64 shared on NFCorpus development queries. Neither collection shows a clear advantage of the selected cosine representation over ordinary PCA cosine.
+
+| nDCG@10 at 64 stored coordinates | NFCorpus | SciFact |
+|---|---:|---:|
+| Tree contrast, single hyperbolic | 0.2133 | 0.4427 |
+| Tree contrast, product hyperbolic | 0.2189 | 0.4588 |
+| Tree contrast, cosine | 0.2359 | 0.4732 |
+| Selected shared scatter, cosine | 0.2400 | 0.4794 |
+| PCA, cosine | 0.2446 | 0.4701 |
+
+The follow-up uses supervised metadata for the branch models and no relevance labels for learning subspaces. The shared-dimension search and a separate query-weight experiment use development judgments. This is exploratory work on previously examined title-only benchmarks. We found no basis here for assigning an independent hyperbolic radius to each semantic role.
+
+Source for the identifier snapshot and hierarchy — U.S. National Library of Medicine, PubMed and MeSH 2025. Indexing may change. NLM does not endorse this project.
+
+## Study I · Main result
 
 **On these frozen embeddings, keeping separate, variable radii hurt retrieval.** Fixing both radii recovered the loss. An average of two cosine similarities on the identical pooled directions reproduced almost all of that recovery. The evidence favors testing angular controls before paying for a more complex metric.
 
@@ -83,7 +114,7 @@ pdflatex -halt-on-error main.tex
 |---|---|
 | [src/geometry.py](src/geometry.py) | Lorentz chart, centroid, product and matched scorers |
 | [src/corpus.py](src/corpus.py) | BEIR loading, frozen FP32 ONNX inference and token caches |
-| [experiments/run.sh](experiments/run.sh) | Complete experiment sequence and input checksums |
+| [experiments/run.sh](experiments/run.sh) | Study I experiments and input checksums |
 | [results/geometry.csv](results/geometry.csv) | Quartet gaps, spectral bounds, kNN Ollivier curvature and local dimension |
 | [results/synthetic.csv](results/synthetic.csv) | Synthetic tree stress, distance correlation and neighbor recall |
 | [results/](results/) | Per-seed CSVs, compressed per-query scores, radius diagnostics, sensitivity tests and timings |

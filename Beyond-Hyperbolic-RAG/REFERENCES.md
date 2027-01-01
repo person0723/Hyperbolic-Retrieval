@@ -31,4 +31,12 @@ These notes identify the particular result or modeling choice used in this proje
 19. Princeton University. [WordNet 3.0](https://wordnet.princeton.edu/), distributed as an [NLTK archive](https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/wordnet.zip). The download includes the WordNet license. We publish aggregate measurements only.
 20. Sentence Transformers. [all-MiniLM-L6-v2 model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), [pinned tree](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41). We run the FP32 ONNX graph on CPU and extract the final token states.
 
-The fetch script verifies all five input files against [SHA-256 digests](experiments/inputs.sha256). No benchmark text, WordNet definitions, model weights or other third-party assets are vendored. Each upstream resource retains its own terms.
+The fetch script verifies all five input files against [SHA-256 digests](experiments/inputs.sha256). No benchmark text, WordNet definitions or model weights are vendored. Each upstream resource retains its own terms.
+
+## Semantic roles and product geometry
+
+21. U.S. National Library of Medicine. [MeSH Tree Structures](https://www.nlm.nih.gov/mesh/intro_trees.html) and [2025 ASCII descriptors](https://nlmpubs.nlm.nih.gov/projects/mesh/2025/asciimesh/d2025.bin). The hierarchy uses all tree placements within each selected branch. See [terms](https://www.nlm.nih.gov/databases/download/terms_and_conditions_mesh.html).
+22. U.S. National Library of Medicine. [PubMed](https://pubmed.ncbi.nlm.nih.gov/) and [Entrez E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/). The follow-up supplies a [frozen identifier table](results/facets/annotations.tsv) joined to NFCorpus, with no abstracts or titles. Current indexing may differ. NLM does not endorse the project.
+23. E. Barshan, A. Ghodsi, Z. Azimifar and M. Zolghadri Jahromi. [Supervised principal component analysis](https://doi.org/10.1016/j.patcog.2010.12.015), Pattern Recognition 44 (2011), 1357–1371. Label-dependent spectral directions motivate our group kernels.
+24. A. Abid et al. [Contrastive Principal Component Analysis](https://arxiv.org/abs/1709.06716), 2017. Our difference operator uses two trace-normalized scatters on the same documents.
+25. M. Hellmuth et al. [Partial Star Products](https://arxiv.org/abs/1303.6803), 2013. Local graph products motivate checking crossed relations. Our distances are measured on labeled corners and we do not run a graph factorization algorithm.

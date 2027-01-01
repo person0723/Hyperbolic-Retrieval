@@ -36,6 +36,8 @@ def encoder(threads=1):
     from tokenizers import Tokenizer
     import onnxruntime as ort
 
+    ort.disable_telemetry_events()
+
     tok = Tokenizer.from_file(str(DATA / "tokenizer.json"))
     tok.enable_truncation(max_length=256)
     tok.no_padding()

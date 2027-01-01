@@ -1,0 +1,315 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,xcolor,fancyhdr}
+\definecolor{ink}{RGB}{23,59,87}
+\definecolor{teal}{RGB}{0,107,106}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Semantic roles and product geometry}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Beyond Hyperbolic RAG}
+\fancyhead[R]{\small\color{ink}Study II. Semantic roles}
+\fancyfoot[C]{\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\arcosh}{arcosh}
+\DeclareMathOperator{\artanh}{artanh}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Exp}{Exp}
+\DeclareMathOperator{\tr}{tr}
+\title{\color{ink}\LARGE\bfseries Can semantic roles identify a product geometry?\\[5pt]
+\large Crossed medical descriptors, independent subspaces and dense retrieval}
+\author{Beyond-Hyperbolic-RAG \quad $\cdot$ \quad Research note II}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A paper on diabetes and cholesterol has at least two possible neighbours. One studies diabetes with another substance. The other studies cholesterol in another disease. Can text distinguish these two relations, and does that justify assigning them separate hyperbolic factors? We study expert indexing linked to 3,633 biomedical titles. A contrast of label-conditioned scatter matrices orders the two types of neighbour with mean concordance 0.789 on 694 held-out anchors. Flat labels score 0.799. The tree score falls to 0.570 when exact matches are forbidden. We derive a metric obstruction to exact factor rectangles, a least-squares formula and a variance correction for repeated titles. The correction reduces an interaction fraction from 0.251 to 0.084. Finally, splitting a hyperbolic distance improves on a single hyperbolic factor in the same coordinates but loses to cosine on both test collections. The evidence supports distinguishable semantic roles. Independent hierarchical radii remain unverified.
+\end{abstract}
+
+\section{Which independence?}
+The first study in this repository found highly correlated radii under random coordinate splits. Here we start with relations external to the encoder. We distinguish four hypotheses.
+\begin{enumerate}
+\item \emph{Separation.} A comparison of titles can reveal which of two attributes is shared, even on held-out combinations.
+\item \emph{Hierarchy.} Ancestors contribute predictive information beyond descriptor identity. Norms vary systematically with depth.
+\item \emph{Product structure.} Changing one attribute leaves the other coordinate fixed. Opposite changes commute and distances obey product identities.
+\item \emph{Retrieval utility.} A metric exploiting these properties improves a relevance ranking under matched representation budgets.
+\end{enumerate}
+None of these implications is automatic. For example, sample two binary attributes independently and encode them by $x_{st}=(s,t,Lst)$ for signs $s,t$. Both attributes are perfectly readable. As $L$ grows, almost all variation comes from their interaction. Conversely a pure product can be sampled with strongly dependent marginals.
+
+\paragraph{Setting and provenance.}
+We join NFCorpus \cite{nf} to PubMed by numeric links. Of 3,633 candidate documents, 3,453 have a matched identifier, 3,449 have a returned record and 3,374 have descriptors. The snapshot retains identifiers only. The source is the U.S. National Library of Medicine (NLM), PubMed and MeSH 2025 \cite{mesh}. Indexing can change. NLM does not endorse this work. The 2025 tree numbers distinguish diseases (C) and chemicals and drugs (D). A descriptor may occupy several places. We retain all placements in the relevant branch and omit descriptors present in both branches. A descriptor identifier and a tree number have different meanings. We find 2,305 titles with C, 2,572 with D, and 3,197 with either. The 1,680 with both supply potential anchors.
+We encode the title alone with frozen all-MiniLM-L6-v2, average nonpadding states including special tokens, then normalize to unit length in $\RR^{384}$. This deliberately limits the information available to the retriever. Indexing may reflect the full article and curatorial practice.
+
+\section{Finding a partition without branch labels}
+A connected bipartite graph identifies its two parts up to a swap. If $W$ is its symmetric nonnegative adjacency and $D_W$ the degree matrix, the smallest eigenvalue of $D_W^{-1/2}WD_W^{-1/2}$ is $-1$. Indeed
+\[
+ f^\top(D_W+W)f=\sum_{i<j}W_{ij}(f_i+f_j)^2
+\]
+for a loopless graph. The null vector alternates sign and has constant magnitude along edges. Connectedness makes it unique up to scale. This suggests a test of whether co-indexing approximates a graph of complementary roles. It differs from factoring Cartesian graphs by local squares \cite{star}. A document can generate an entire clique, so the bipartite premise can fail.
+
+For descriptors occurring at least ten times in the union of C and D, hide the partition. We evaluate 84 C and 189 D descriptors. Each title with $k\geq 2$ eligible descriptors adds $2/[k(k-1)]$ to each unordered pair. We use the bottom eigenvector on the largest component, rescaled by inverse square root degree. A second representation normalizes each descriptor's sum of centered title vectors and takes the leading component after centering the resulting prototypes. A third contrasts their centered Gram matrix with the normalized adjacency, each scaled to unit Frobenius norm. We score rankings up to a global sign by $\max(A,1-A)$ for ROC area $A$. Thus even noise tends to exceed one half.
+
+\begin{center}\small
+\begin{tabular}{lr}
+\toprule
+Descriptor score & Oriented ROC area\\
+\midrule
+Co-indexing graph & .549\\
+Title prototypes & .523\\
+Gram minus adjacency & .525\\
+Character TF--IDF of preferred names, PC1 & .549\\
+Name length & .656\\
+Frozen preferred names, PC1 & .968\\
+Frozen names after surface regression, PC1 & .953\\
+Frozen names, PC1 fitted on all frequent descriptors & .901\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The intended cut crosses only 36.3\% of edge weight. The spectral sign cut crosses 58.4\%. Optimizing the graph criterion can favor the wrong partition. Preferred descriptor names provide a different source of evidence. A single principal component of their centered unit embeddings separates the curated classes. The frequency-stratified permutation reference (999 shuffles in groups of about twenty) has 95th percentile .584 for the restricted name analysis. Surface regression removes linear effects of an intercept, character and word counts, comma, hyphen, digit and capital features. The character baseline uses 2--4 grams.
+
+Fitting PC1 to all 717 frequent descriptors and evaluating on the original 273 weakens the result. With thresholds 5 and 20, the restricted versus unrestricted fits score .966 versus .726 and .922 versus .902. These are exploratory transductive diagnostics. They depend on vocabulary selection, preferred terminology and pretraining. A single bipolar direction separating two names is insufficient to identify two independent hierarchies.
+
+\section{Estimating semantic subspaces}
+Let $X$ contain centered training title vectors and let $Y_b$ mark membership in groups of branch $b$. The flat design has one column per descriptor. The tree design includes every nonempty prefix of every placement, including the full path. Multiple hits in one document give a single one. Retain columns with counts between $3$ and $n-1$. With $D_b$ the diagonal of counts, define
+\[
+ H_b=X^\top Y_b D_b^{-1}Y_b^\top X,\qquad G_b=H_b/\tr H_b,\qquad
+ \Delta=G_C-G_D.
+\]
+Assume nonzero traces. Each $H_b$ sums group mean outer products weighted by group size. Nested groups count repeatedly, so changing the tree can change the effective weighting of common themes. Our construction adapts the ideas of supervised and contrastive principal components \cite{spca,cpca}. It requires metadata but no query judgments.
+
+\begin{proposition}
+For orthogonal projectors $P,Q$ of rank $r$ in $\RR^p$, with $PQ=0$ and $2r\leq p$, the maximum of $\tr((P-Q)\Delta)$ is
+$\sum_{i=1}^{r}(\lambda_i-\lambda_{p+1-i})$, where $\lambda_i$ decrease. The top and bottom eigenspaces attain it. Strict gaps at both cutoffs identify those subspaces.
+\end{proposition}
+\begin{proof}
+In an eigenbasis the diagonal entries of $P$ lie in $[0,1]$ and sum to $r$. Allocating this mass to the largest eigenvalues gives the upper bound on $\tr(P\Delta)$. Apply the lower bound to $Q$. The two allocations can be realized simultaneously. Under strict gaps equality forces a diagonal of ones and zeros for each projector, fixing its range.
+\end{proof}
+
+We take $r=32$. The projectors enforce orthogonality. Their success alone cannot establish orthogonality of natural semantic variations. For $m$ retained groups the dense eigensolve costs $O(p^3)$, following $O(p\,\mathrm{nnz}(Y)+mp^2)$ scatter construction. Storing two bases takes $2pr$ scalars and mapping a new title costs $O(pr)$.
+
+
+\subsection{Are the unconstrained subspaces distinct?}
+Split by normalized title into disjoint halves $h=1,2$. Fit the top $r$ projectors $C_h,D_h$ of the two $G_b$ separately in each half. This time no orthogonality is imposed. Define overlap $o(U,V)=\tr(UV)/r$ and the same-branch excess
+\[
+ B=\tfrac12[o(C_1,C_2)+o(D_1,D_2)-o(C_1,D_2)-o(D_1,C_2)]
+   =\frac{\ip{C_1-D_1}{C_2-D_2}_F}{2r}.
+\]
+\begin{proposition}
+For i.i.d. halves, $\mathbb E B=\norm{\mathbb E(C_1-D_1)}_F^2/(2r)$.
+\end{proposition}
+\begin{proof}
+Expand the trace and use independence between halves entrywise. No independence of the two projectors within one half is required.
+\end{proof}
+A common component cancels from the contrast. Nonzero excess detects a reproducible difference, even when both spaces overlap. Independence here concerns sampling, not the two semantic attributes. Our repeated splits reuse a finite corpus and approximate this idealization.
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Design & Rank & C with C & D with D & Cross & $B$\\
+\midrule
+Tree & 8 & .713 & .729 & .422 & .299\\
+Tree & 16 & .717 & .692 & .441 & .264\\
+Tree & 32 & .677 & .629 & .464 & .189\\
+Tree & 64 & .617 & .622 & .519 & .101\\
+Flat & 32 & .657 & .663 & .496 & .164\\
+Permuted metadata & 32 & .376 & .454 & .412 & .003\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are means over 20 splits. The isotropic independent-subspace expectation at rank 32 is $32/384=.083$ by rotational symmetry. Even the permuted cross-overlap far exceeds that reference. The anisotropy of title embeddings makes a random isotropic null misleading. The fall of $B$ with rank can reflect dilution of a small signal or convergence towards full-space projectors. It does not identify an optimal rank.
+
+\section{Can an unseen combination be separated?}
+Group titles by case-folded text with collapsed whitespace and assign groups to five folds. Fit the center $\mu$ and contrastive basis on training titles with C or D. For $x'=x-\mu$ define
+\[
+ s(x,y)=\cos(Px',Py')-\cos(Qx',Qy').
+\]
+All three titles in a comparison come from the held-out fold.
+
+\paragraph{Unseen pair.}
+For anchor $i$ carrying both roles, select $(c,d)\in C_i\times D_i$ absent as a pair in training, each code seen at least three times. Choose the largest product of marginal training counts among pairs with both comparison sets nonempty. Members $j$ of the first set carry $c$ and some D labels but share none of the anchor's D labels. Members $k$ of the second carry $d$ and some C labels but share none of its C labels. Other labels are allowed. For each anchor average
+\[
+ {\bf1}\{s(i,j)>s(i,k)\}+\tfrac12{\bf1}\{s(i,j)=s(i,k)\}
+\]
+over all such $(j,k)$, then average equally across anchors. The unit is an eligible anchor. Multiple anchors can have the same pair.
+
+\paragraph{Shared ancestry.}
+Forbid any exact descriptor overlap in either branch, require both roles, and measure the longest common prefix in each branch by number of dotted components. Compare candidates with lengths $(\geq 2,1)$ against $(1,\geq 2)$. This probes branch-specific ancestry under broad agreement. It has a different candidate population.
+
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Source of subspaces & Unseen pair & Shared ancestry\\
+& 694 anchors & 1,323 anchors\\
+\midrule
+Tree prefixes & .7891 & .5703\\
+Flat identifiers & .7990 & .5602\\
+Reassigned paths & .7716 & .5596\\
+Permuted document metadata & .5005 & .5005\\
+Random orthogonal blocks & .4963 & .4996\\
+Name partition, restricted, title scatter & .7867 & .5575\\
+Name partition, restricted, name scatter & .7508 & .5424\\
+Name partition, all, title scatter & .6808 & .5148\\
+Name partition, all, name scatter & .6822 & .5283\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The three randomized controls average 20 repetitions each. The first reassigns whole sets of placements within a branch in batches of 30 descriptors sorted by training count and identifier. The second preserves co-indexing structure by permuting entire metadata rows. In the tree model the two individual comparisons give .717 for C and .632 for D on the unseen task. Joint fold scores range from .773 to .805. Excluding literal preferred-name matches for either chosen label in the triple leaves .771 on 489 anchors. A separate filter rejects candidates sharing a token of length at least five with the anchor, yielding .737 on 528. Both filters change eligibility and allow synonyms. Repeated candidates and overlapping training folds preclude treating the comparisons as independent trials.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{../figures/roles.pdf}
+\caption{Left, matched comparisons with a reference at one half. Right, paired differences for the variable-radius product on the tree frame. Intervals resample queries.}
+\end{figure}
+
+\paragraph{Transfer from names.}
+Within each training fold, keep descriptors occurring at least ten times and split their centered name embeddings by the sign of PC1. Orient the partition by the difference between two landmarks, \emph{Diabetes Mellitus, Type 2} and \emph{Cholesterol}. Use either flat title groups under this partition or the trace-normalized second moments of centered names on each side. The restricted version knows the union of the two branches. The all-descriptor version uses indexed training titles from any branch. Both use expert indexing to obtain the vocabulary and evaluation relations. The drop in the all-descriptor setting shows sensitivity to this prior. These are weakly guided procedures.
+
+\paragraph{Depth and reproducibility.}
+For each descriptor use its shallowest placement, then average depths within each title and branch. Regress both depth and block norm on an intercept, log token length and log target label count, then compute Spearman correlation of residuals in held-out titles. Mean correlations are .170 and .026 on the respective branches. Cross values are .080 (C norm, D depth) and $-.112$ (D norm, C depth). These weak signals caution against interpreting both norms as specificity. Mean normalized projector overlap across folds is .837 for C and .802 for D, but those fits share training titles.
+
+
+
+\section{Testing the product assumption directly}
+For two diseases and two chemicals let $x_{st}$, $s,t\in\{-1,1\}$, denote the four cells. Write $E$ for the sum of the four squared side lengths and $D$ for the sum of the two squared diagonal lengths. Assume $E+D>0$ and put $\eta=(E-D)/(E+D)$.
+
+\begin{theorem}
+If the four points are $(u_s,v_t)$ in a Riemannian product with the product metric, then $\eta=0$. If each distance must change by at most a fraction $\epsilon<1$ of its measured value to realize such corners, then
+\[
+ \epsilon\ \geq\ \frac{|\eta|}{1+\sqrt{1-\eta^2}}.
+\]
+\end{theorem}
+\begin{proof}
+Squared product distance adds squared factor distances. Each changing coordinate contributes its squared length twice to each sum. Hence $(1-\epsilon)^2\max(E,D)\leq(1+\epsilon)^2\min(E,D)$. Take square roots and solve.
+\end{proof}
+This tests pure factor corners, with constant weights absorbed into the metrics. An arbitrary configuration of four points in a product need not obey this identity. Even an exact rectangle does not identify factor curvature.
+
+\begin{proposition}
+In a real Hilbert space write $x_{st}=\mu+sa+tb+stw$ and put $T=\norm a^2+\norm b^2+\norm w^2>0$. Then $\eta=\norm w^2/T$. The minimum squared fitting error over translated orthogonal rectangles divided by total centered squared variation is
+\[
+ \frac{\norm w^2+\tfrac14(\norm{a+b}-\norm{a-b})^2}{T}.
+\]
+Degenerate rectangles are allowed.
+\end{proposition}
+\begin{proof}
+Orthogonality of the four sign functions gives total variation $4T$.
+Expansion gives $E+D=16T$ and $E-D=16\norm w^2$. Fitting the mean costs nothing and an additive rectangle removes $w$. For the remaining error put $p=a+b$, $q=a-b$. Orthogonality of the fitted effects is equivalent to equal fitted lengths for $p,q$. The error in the two effects is half the sum of the squared errors in $p,q$. Align each with its original direction when nonzero and take their average length. This yields the claimed minimum.
+\end{proof}
+
+\paragraph{One title per cell.}
+Use descriptors seen at least ten times. A title must have the indicated disease and chemical and exclude the other two labels. Unrelated descriptors are allowed. Sample one per cell with seed 601 and require four distinct lowercased titles. The 77,574 configurations reuse only 1,121 document rows. On normalized title vectors with chord distance, median $\eta=.2894$, median lower bound .1478 and median relative root mean square fitting error .5395. For a uniformly random choice of diagonals the mean gap conditional on the quartet is $1/3$, since each pair has probability $1/3$ of being a diagonal. The observed mean is .290 versus .322 for TF--IDF. The designated diagonal sum strictly wins among the three pairings in 59.6\% and 48.5\% respectively. Aligned opposite changes have mean cosines only .106 and .090. Other content varies between titles, even within one cell.
+
+\subsection{What repeated titles change}
+For cell $i$ let $\bar x_i$ average $n_i\geq2$ observations. Compute the empirical contrasts $\hat a,\hat b,\hat w$ on these four means. Define
+\[
+ v_i=\frac{\sum_j\norm{x_{ij}-\bar x_i}^2}{n_i(n_i-1)},\qquad
+ c=\frac1{16}\sum_i v_i .
+\]
+\begin{proposition}
+Conditional on fixed cell sizes, assume independent observations identically distributed within each cell with finite second moments. Each of $\norm{\hat a}^2,\norm{\hat b}^2,\norm{\hat w}^2$ has upward bias $\mathbb E c$ relative to the corresponding population contrast energy.
+\end{proposition}
+\begin{proof}
+Each contrast has coefficients $\pm1/4$. Independence kills the cross terms of the centered errors. Thus the bias is the sum of the covariance traces of the four sample means divided by sixteen. Each $v_i$ estimates the corresponding trace without bias by the sample variance identity.
+\end{proof}
+
+For rectangles with distinct titles throughout their cells we report ratios of summed energies. Subtract $\sum c$ from the interaction numerator and $3\sum c$ from the total denominator. The ratio itself is biased in general. Reused documents induce dependence between rectangles, and observed title sets need not be random samples from fixed cell distributions.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{../figures/crossed.pdf}
+\caption{Left, an exact product rectangle. Right, raw and adjusted fractions of interaction energy. The eligible population changes with the minimum cell size. The dashed reference is $1/3$.}
+\end{figure}
+
+With at least two titles per cell, 8,047 rectangles give .2509 before correction and .0840 afterward. For minima three, four and five the adjusted fractions are .0571, .0537 and .0459. Only three rectangles survive a minimum of eight and the estimate is $-.0371$. We retain it to expose instability. Correction is a sensitivity analysis under the stated sampling model. It neither establishes orthogonal effects nor estimates geometric distortion of the latent means.
+
+
+\section{Does retrieval reward separation?}
+Fit the map on the 3,197 C or D titles, with no query relevance labels. Apply the same NFCorpus center and basis to all queries and documents on both BEIR tasks \cite{beir}. This is transductive with respect to the NFCorpus candidate set. We rank all 3,633 NFCorpus and 5,183 SciFact titles for 323 and 300 official test queries, respectively. nDCG@10 uses linear gains, logarithmic discounts and stable corpus order for ties. Results include Recall@10 and @100, reciprocal rank and the skew and peak of top-ten occurrence counts. This is an exploratory follow-up on previously examined collections. It tests retrieval alone.
+
+Let $u=(a,b)$ be the projected centered vector. In curvature $-1$ use spatial coordinates $h(z)=\sinh(\norm z)z/\norm z$, extended by zero. The squared distance between spatial coordinates $x,y$ is
+\[
+ L(x,y)=\arcosh^2\left(\sqrt{1+\norm x^2}\sqrt{1+\norm y^2}-\ip{x}{y}\right).
+\]
+The single hyperbolic model uses $h(2u)$, the product sums the two $L$ values for $h(2a),h(2b)$, and the shell model replaces both tangent vectors by unit directions. The angular controls use either ordinary cosine of $u$ or average cosine of the two blocks. All compressed models store 64 floats per document (256 bytes) and use $O(64N)$ work for $N$ distances before sorting. Unit normalization reduces free dimensions by one per normalized vector. Matching storage does not simultaneously match that constraint. Each hyperbolic factor requires a nonlinear distance evaluation. The first study provides separate timing benchmarks.
+
+\begin{center}\small
+\begin{tabular}{llrr}
+\toprule
+Basis & Ranking & NFCorpus & SciFact\\
+\midrule
+Tree contrast & Single hyperbolic & .2133 & .4427\\
+& Product, variable radii & .2189 & .4588\\
+& Euclidean & .2225 & .4667\\
+& Mean of block cosines & .2335 & .4674\\
+& Product, unit radii & .2342 & .4721\\
+& Cosine & .2359 & .4732\\
+\midrule
+Flat contrast & Cosine & .2371 & .4611\\
+Shuffled paths & Cosine & .2386 & .4713\\
+Random frame & Cosine & .2242 & .4530\\
+Top of $G_C+G_D$ & Cosine & .2400 & .4794\\
+Title PCA & Cosine & .2446 & .4701\\
+\midrule
+Original 384 & Cosine & .2884 & .5644\\
+Centered 384 & Cosine & .2852 & .5647\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table gives nDCG@10. Shuffled and random rows average ten repetitions. The variable product improves over single hyperbolic by .0055 $[.0025,.0086]$ and .0160 $[.0068,.0257]$. Against tree cosine the differences are $-.0170$ $[-.0259,-.0081]$ and $-.0144$ $[-.0313,.0016]$. These are paired percentile intervals over 5,000 query bootstraps at 95\%, conditional on fitted maps, without multiplicity correction. The advantage over one hyperbolic space is insufficient to prefer this geometry.
+
+\subsection{Giving the two roles a shared subspace}
+The split-half experiment suggests retaining common information. Reserve $k$ dimensions for the leading eigenspace of $G_C+G_D$. In its orthogonal complement take the extreme $(64-k)/2$ eigenvectors on each side of the compressed difference operator. This solves a lexicographic optimization by the preceding variational argument. First maximize total marked scatter in the common space, then maximize contrast on the remainder. The common space can favor one branch, so shared here means available to both. With coordinates $(z,a,b)$ consider
+\[
+ d^2=\norm{z-z'}^2+\tfrac14 L(h(2a),h(2a'))+\tfrac14 L(h(2b),h(2b')).
+\]
+The factor $1/4$ matches the infinitesimal Euclidean scale at the origin. We also apply Euclidean distance and cosine directly to the concatenated coordinates. Exclude a normalized development query duplicated in test, leaving 323 NFCorpus development queries. Select $k$ for each metric by development nDCG@10 and transport that choice unchanged.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Development & $k=0$ & $16$ & $32$ & $48$ & $64$\\
+\midrule
+Cosine & .2375 & .2381 & .2392 & .2394 & .2424\\
+Euclidean & .2236 & .2235 & .2263 & .2265 & .2301\\
+Mixed product & .2189 & .2267 & .2268 & .2260 & .2301\\
+\bottomrule
+\end{tabular}
+\end{center}
+All three choose $k=64$. At that endpoint the mixed model reduces to Euclidean distance. The selected cosine model gives .2400 and .4794, differing from ordinary 64-dimensional PCA cosine by $-.0045$ $[-.0125,.0039]$ and $+.0093$ $[-.0064,.0253]$. These small differences leave the choice unresolved. Both endpoints were available to the selection procedure.
+
+\subsection{Changing only the query}
+Preserve the original 384-dimensional unit document vectors. Score them by inner product with
+\[
+ q+\alpha g(q)(P-Q)(q-\mu),\qquad
+ g(q)=\frac{\norm{P(q-\mu)}^2-\norm{Q(q-\mu)}^2}
+ {\max(10^{-12},\norm{P(q-\mu)}^2+\norm{Q(q-\mu)}^2)} .
+\]
+Swapping roles changes both signs, leaving the update invariant. A constant gate $g=1$ tests global preference. Select $\alpha$ from $0,\pm.25,\pm.5,\pm1,\pm2$ on the same development set. The adaptive tree version selects .25. Test nDCG falls from .28842 to .28654, a change of $-.00189$ $[-.00556,.00142]$. None of eight choices of gate and basis (tree, flat, restricted name partition, interleaved PCA) beats the unmodified test score. The query-only experiment uses development relevance feedback. It is separate from estimation of semantic directions.
+
+\section{Interpretation and limits}
+The most defensible finding is a reproducible difference between two partly shared subspaces. Flat groups suffice for much of the comparison task. A modest descriptive advantage of paths appears only on the ancestry probe. Curated indexing, title wording, unequal depth distributions, encoder priors and selection for repeated combinations all affect these measurements. Neither the sign cut nor a PC1 partition determines an intrinsic number of semantic factors.
+
+A practical rule suggested by these observations is to test branch-specific predictability, then independent variation, then incremental value of depth and finally relevance. Here we would keep a shared angular representation for retrieval. A future test of hierarchical geometry should independently vary levels along each branch while holding topic and relation fixed, repeat the comparison in other vocabularies and encoders, and reserve new judgments for confirmation. Estimating sectional curvature from the present role labels would outrun the evidence.
+
+\paragraph{Reproducibility and credit.}
+The repository owner's question motivated this work. AI assisted with derivations, implementation, experiments and writing. This is an independent exploratory report. The companion repository includes the snapshot, hashed inputs, scripts, per-query measurements and tests. See \texttt{results/facets/README.md} for an index. No claim of priority is made for the underlying spectral, factorial or distance identities.
+
+\begin{thebibliography}{9}\small
+\bibitem{nf} V. Boteva et al. \emph{A Full-Text Learning to Rank Dataset for Medical Information Retrieval}. ECIR, 2016.
+\bibitem{mesh} U.S. National Library of Medicine. \href{https://www.nlm.nih.gov/mesh/intro_trees.html}{MeSH Tree Structures}, 2025 Descriptor release and PubMed indexing.
+\bibitem{star} M. Hellmuth et al. \emph{Partial Star Products}. \href{https://arxiv.org/abs/1303.6803}{arXiv:1303.6803}, 2013.
+\bibitem{spca} E. Barshan et al. \emph{Supervised principal component analysis}. Pattern Recognition 44, 1357--1371, 2011.
+\bibitem{cpca} A. Abid et al. \emph{Contrastive Principal Component Analysis}. \href{https://arxiv.org/abs/1709.06716}{arXiv:1709.06716}, 2017.
+\bibitem{beir} N. Thakur et al. \emph{BEIR}. NeurIPS Datasets and Benchmarks, 2021. See the repository bibliography for task and encoder sources.
+\end{thebibliography}
+\end{document}
